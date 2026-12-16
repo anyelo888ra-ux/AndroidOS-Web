@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import PhoneApp from "./PhoneApp";
 
-type AppId = "settings" | "messages" | "phone" | "browser" | "photos" | "files" | "store" | "calendar" | "clock" | "calculator" | "camera" | "notes" | "weather";
+type AppId = "settings" | "messages" | "phone" | "browser" | "photos" | "files" | "store" | "calendar" | "clock" | "calculator" | "camera" | "notes" | "weather" | "youtube" | "gmail" | "github" | "maps" | "drive";
 type StoredPhoto = { id: number; dataUrl: string; createdAt: string };
 type VirtualFile = { id: number; name: string; content: string; updatedAt: string };
 
@@ -41,13 +41,18 @@ function AppGlyph({ app, size = 48 }: { app: AppInfo; size?: number }) {
     photos: <><rect x="8" y="9" width="32" height="30" rx="5" {...common} /><circle cx="29" cy="19" r="3" {...common} /><path d="m11 33 9-9 6 6 4-4 7 8" {...common} /></>,
     settings: <><circle cx="24" cy="24" r="7" {...common} /><path d="M20 6h8l1.2 4.5 3.5 2 4.3-1.3 4 7-3.3 3.2v4.2l3.3 3.2-4 7-4.3-1.3-3.5 2L28 42h-8l-1.2-4.5-3.5-2L11 36.8l-4-7 3.3-3.2v-4.2L7 19.2l4-7 4.3 1.3 3.5-2Z" {...common} /></>,
     files: <path d="M7 14a4 4 0 0 1 4-4h10l4 5h12a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H11a4 4 0 0 1-4-4Z" {...common} />,
-    store: <><path d="M9 20h30l-2 19H11Z" {...common} /><path d="m13 20 3-10h16l3 10M19 20v-3a5 5 0 0 1 10 0v3" {...common} /></>,
+    store: <><path d="M12 7 39 24 12 41Z" fill="#fff" stroke="none"/><path d="m12 7 15 17-15 17" fill="#34a853" stroke="none"/><path d="m12 7 19 12-4 5Z" fill="#4285f4" stroke="none"/><path d="m27 24 12 0-27 17Z" fill="#fbbc04" stroke="none"/></>,
     calendar: <><rect x="8" y="11" width="32" height="29" rx="4" {...common} /><path d="M8 19h32M17 7v8M31 7v8M16 26h5M27 26h5M16 33h5" {...common} /></>,
     clock: <><circle cx="24" cy="24" r="16" {...common} /><path d="M24 14v11l8 5" {...common} /></>,
     calculator: <><rect x="10" y="7" width="28" height="34" rx="4" {...common} /><path d="M16 14h16v7H16zM17 28h2M25 28h2M33 28h.1M17 35h2M25 35h2M33 35h.1" {...common} /></>,
     camera: <><path d="M8 17h7l3-5h12l3 5h7a3 3 0 0 1 3 3v17a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V20a3 3 0 0 1 3-3Z" {...common}/><circle cx="24" cy="27" r="8" {...common}/><circle cx="36" cy="22" r="1.5" fill="#fff"/></>,
     notes: <><rect x="10" y="7" width="28" height="34" rx="4" {...common}/><path d="M16 17h16M16 24h16M16 31h11" {...common}/></>,
     weather: <><circle cx="18" cy="17" r="6" {...common}/><path d="M18 5v3M18 26v3M6 17h3M27 17h3M9.5 8.5l2 2M24.5 23.5l2 2M26 30h9a5 5 0 0 0 0-10 8 8 0 0 0-15-2" {...common}/></>,
+    youtube: <><rect x="6" y="11" width="36" height="26" rx="8" fill="#fff" stroke="none"/><path d="m21 17 12 7-12 7Z" fill="#e62117" stroke="none"/></>,
+    gmail: <><path d="M8 35V14l16 12 16-12v21" stroke="#fff" strokeWidth="5" fill="none" strokeLinecap="round" strokeLinejoin="round"/><path d="M8 15v20M40 15v20" stroke="#fff" strokeWidth="5" strokeLinecap="round"/></>,
+    github: <><circle cx="24" cy="24" r="17" fill="#fff" stroke="none"/><path d="M16 20c0-5 3-8 8-8s8 3 8 8v7c0 4-3 7-8 7s-8-3-8-7Z" fill="#24292f" stroke="none"/><path d="m18 15-3-4 7 2m8 2 3-4-7 2M19 31l-4 2m14-2 4 2" stroke="#24292f" strokeWidth="2.4" strokeLinecap="round"/></>,
+    maps: <><path d="M24 42S10 27 10 19a14 14 0 1 1 28 0c0 8-14 23-14 23Z" fill="#fff" stroke="none"/><circle cx="24" cy="19" r="5" fill="#4285f4" stroke="none"/></>,
+    drive: <><path d="M18 8h9l15 26h-9Z" fill="#fff" stroke="none"/><path d="M18 8 5 32l5 8 14-24Z" fill="#fff" stroke="none"/><path d="M10 40h27l5-8H15Z" fill="#fff" stroke="none"/></>,
   };
   return <svg width={size} height={size} viewBox="0 0 48 48" role="img" aria-label={app.name} className="app-glyph"><rect x="1" y="1" width="46" height="46" rx="14" fill={app.color} /><g>{artwork[app.id]}</g></svg>;
 }
@@ -59,13 +64,18 @@ const apps: AppInfo[] = [
   { id: "photos", name: "Fotos", icon: "🌄", color: "#bd72d8", description: "Tu galería de muestra" },
   { id: "settings", name: "Ajustes", icon: "⚙️", color: "#64748b", description: "Personaliza el dispositivo" },
   { id: "files", name: "Archivos", icon: "📁", color: "#e5a33b", description: "Explorador local de ejemplo" },
-  { id: "store", name: "Tienda", icon: "🛍️", color: "#4388e8", description: "Catálogo de demostración" },
+  { id: "store", name: "Play Store", icon: "▶", color: "#16865a", description: "Catálogo de aplicaciones de demostración" },
   { id: "calendar", name: "Calendario", icon: "🗓️", color: "#e16c62", description: "Organiza tus días" },
   { id: "clock", name: "Reloj", icon: "🕒", color: "#64748b", description: "Hora y temporizador" },
   { id: "calculator", name: "Calculadora", icon: "🧮", color: "#64748b", description: "Operaciones básicas" },
   { id: "camera", name: "Cámara", icon: "📷", color: "#536b82", description: "Captura fotos con tu cámara" },
   { id: "notes", name: "Notas", icon: "📝", color: "#d6a64d", description: "Notas guardadas en este dispositivo" },
   { id: "weather", name: "Clima", icon: "🌤️", color: "#4388e8", description: "Información meteorológica de ejemplo" },
+  { id: "youtube", name: "YouTube", icon: "▶", color: "#e62117", description: "Feed de videos de demostración" },
+  { id: "gmail", name: "Gmail", icon: "✉", color: "#d94b3d", description: "Bandeja de correo de ejemplo" },
+  { id: "github", name: "GitHub", icon: "●", color: "#24292f", description: "Repositorios y perfil de demostración" },
+  { id: "maps", name: "Maps", icon: "📍", color: "#34a853", description: "Mapa y lugares de demostración" },
+  { id: "drive", name: "Drive", icon: "▲", color: "#16865a", description: "Archivos de ejemplo" },
 ];
 
 function App() {
@@ -83,7 +93,13 @@ function App() {
   const [bluetooth, setBluetooth] = useState(() => readJson("aow-bluetooth", false));
   const [darkMode, setDarkMode] = useState(() => readJson("aow-dark", true));
   const [brightness, setBrightness] = useState(() => readJson("aow-brightness", 82));
-  const [installedApps, setInstalledApps] = useState<AppId[]>(() => readJson("aow-installed", ["browser","messages","phone","photos","settings","files","store","calendar","clock","calculator","camera"] as AppId[]));
+  const [installedApps, setInstalledApps] = useState<AppId[]>(() => {
+    const saved = readJson<AppId[] | null>("aow-installed", null);
+    const migrated = readJson("aow-apps-v2", false);
+    const initial = saved ?? ["browser","messages","phone","photos","settings","files","store","calendar","clock","calculator","camera"] as AppId[];
+    if (!migrated) { localStorage.setItem("aow-apps-v2", JSON.stringify(true)); return Array.from(new Set([...initial, "youtube", "gmail", "github", "maps", "drive"])); }
+    return initial;
+  });
   const [photos, setPhotos] = useState<StoredPhoto[]>([]);
   const [cameraError, setCameraError] = useState("");
   const [cameraReady, setCameraReady] = useState(false);
@@ -331,10 +347,20 @@ function App() {
         return <div className="file-manager"><h3>Archivos de este dispositivo</h3><p className="muted">Tus documentos se guardan localmente en este navegador.</p><input value={newFileName} onChange={(e) => setNewFileName(e.target.value)} placeholder="Nombre del archivo (ej. ideas.txt)"/><textarea value={newFileContent} onChange={(e) => setNewFileContent(e.target.value)} placeholder="Contenido del archivo…"/><button className="primary-action" onClick={() => { if (!newFileName.trim()) { setNotice("Escribe un nombre para el archivo."); return; } setFiles((items) => [{ id: Date.now(), name: newFileName.trim(), content: newFileContent, updatedAt: new Date().toLocaleString("es") }, ...items]); setNewFileName(""); setNewFileContent(""); setNotice("Archivo guardado."); }}>Guardar archivo</button><div className="virtual-files">{files.map((file) => <article key={file.id}><div><b>📄 {file.name}</b><small>{file.updatedAt} · {file.content.length} caracteres</small></div><button onClick={() => { const blob = new Blob([file.content], { type: "text/plain;charset=utf-8" }); const url = URL.createObjectURL(blob); const anchor = document.createElement("a"); anchor.href = url; anchor.download = file.name; anchor.click(); URL.revokeObjectURL(url); }}>Exportar</button><button onClick={() => setFiles((items) => items.filter((item) => item.id !== file.id))}>Eliminar</button></article>)}</div></div>;
       case "notes":
         return <div className="notes-app"><h3>Notas rápidas</h3><p className="muted">Se guardan automáticamente en este dispositivo.</p><textarea value={noteText} onChange={(event) => setNoteText(event.target.value)} placeholder="Escribe tus ideas aquí…"/><small>{noteText.length} caracteres guardados</small></div>;
+      case "youtube":
+        return <div className="service-app youtube-app"><div className="service-brand"><AppGlyph app={apps.find((item) => item.id === "youtube")!} size={34}/><b>YouTube</b></div><input aria-label="Buscar videos" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar videos"/><div className="video-feed">{[["AndroidOS Web: recorrido del sistema","Tecnología · 8:24","linear-gradient(135deg,#283c86,#45a247)"],["Diseñando una interfaz móvil con React","Desarrollo · 12:06","linear-gradient(135deg,#7b4397,#dc2430)"],["Novedades de aplicaciones web","Noticias · 5:42","linear-gradient(135deg,#134e5e,#71b280)"]].filter(([title]) => title.toLowerCase().includes(query.toLowerCase())).map(([title,meta,background]) => <button className="video-card" key={title} onClick={() => setNotice("Video de demostración seleccionado: " + title)}><span className="video-thumbnail" style={{background}}><b>▶</b></span><strong>{title}</strong><small>{meta}</small></button>)}</div><small className="muted">Contenido de muestra. No está conectado a YouTube ni reproduce videos reales.</small></div>;
+      case "gmail":
+        return <div className="service-app gmail-app"><div className="service-brand"><AppGlyph app={apps.find((item) => item.id === "gmail")!} size={34}/><b>Gmail</b></div><div className="mail-search">⌕ <span>Buscar en el correo</span></div>{[["Bienvenido a AndroidOS Web","Tu dispositivo está listo para explorar.","Ahora"],["GitHub","Hay novedades en tu proyecto.","Ayer"],["Google Play","Descubre aplicaciones de ejemplo.","Lun"]].map(([sender,subject,when]) => <button className="mail-row" key={sender} onClick={() => setNotice("Correo de demostración: " + sender + ". No es un buzón real.")}><span className="mail-avatar">{sender[0]}</span><span><b>{sender}</b><strong>{subject}</strong><small>Este mensaje es parte de la interfaz de ejemplo.</small></span><time>{when}</time></button>)}<button className="primary-action" onClick={() => setNotice("Redacción de correo: demostración local, no se envían mensajes.")}>＋ Redactar</button><small className="muted">Bandeja ficticia. No inicia sesión ni accede a cuentas de correo.</small></div>;
+      case "github":
+        return <div className="service-app github-app"><div className="github-profile"><AppGlyph app={apps.find((item) => item.id === "github")!} size={54}/><div><b>GitHub</b><small>Desarrollo · Repositorios</small></div></div><h3>Repositorios destacados</h3>{[["AndroidOS-Web","Simulación Android con React y TypeScript","anyelo888ra-ux/AndroidOS-Web"],["nexus.ai","Plataforma de inteligencia artificial","anyelo888ra-ux/nexus.ai"],["PadLauncher","Launcher Android para tablets","anyelo888ra-ux/PadLauncher"]].map(([name,description,path]) => <button className="repo-card" key={path} onClick={() => { setNotice("Abriendo " + path + " en GitHub."); window.open("https://github.com/" + path, "_blank", "noopener,noreferrer"); }}><b>◉ {name}</b><small>{description}</small><span>Public · TypeScript</span></button>)}<small className="muted">Vista de ejemplo. Los repositorios se abren en GitHub externo.</small></div>;
+      case "maps":
+        return <div className="service-app maps-app"><div className="maps-search">⌕ <span>Buscar lugares</span></div><div className="map-placeholder"><div className="map-road road-one"></div><div className="map-road road-two"></div><div className="map-road road-three"></div><span className="map-pin pin-one">●</span><span className="map-pin pin-two">●</span><span className="map-pin pin-three">●</span><b>Mapa de ejemplo</b></div><div className="map-places">{["Parque Central","Cafetería","Biblioteca"].map((place) => <button key={place} onClick={() => setNotice(place + " · lugar de demostración")}>📍 {place}<small>Ver ubicación de ejemplo</small></button>)}</div><small className="muted">No usa GPS ni muestra cartografía real.</small></div>;
+      case "drive":
+        return <div className="service-app drive-app"><div className="service-brand"><AppGlyph app={apps.find((item) => item.id === "drive")!} size={34}/><b>Drive</b></div><p className="muted">Archivos de demostración guardados localmente.</p>{files.length ? files.map((file) => <div className="drive-file" key={file.id}>📄 <span><b>{file.name}</b><small>{file.updatedAt}</small></span></div>) : <div className="gallery-empty">Todavía no hay archivos. Crea uno en Archivos para verlo aquí.</div>}<button className="primary-action" onClick={() => open("files")}>Abrir Archivos</button></div>;
       case "weather":
         return <div className="weather-app"><div className="weather-big">☀️ <strong>24°</strong></div><h3>Despejado</h3><p>Pronóstico de demostración</p><div className="weather-details"><span>Sensación térmica <b>25°</b></span><span>Humedad <b>48%</b></span><span>Viento <b>12 km/h</b></span></div><small>Datos ficticios; no representan el clima en tiempo real.</small></div>;
       case "store":
-        return <div className="store-content"><h2>Catálogo de aplicaciones</h2><p className="muted">Instala o desinstala las apps de demostración. No se descargan APKs.</p>{apps.filter((item) => ["camera","notes","weather"].includes(item.id)).map((item) => { const installed = installedApps.includes(item.id); return <div className="store-row" key={item.id}><AppGlyph app={item} size={38}/><div><b>{item.name}</b><small>{item.description}</small></div><button onClick={() => { setInstalledApps((current) => installed ? current.filter((id) => id !== item.id) : [...current, item.id]); setNotice(installed ? item.name + " desinstalada." : item.name + " instalada."); }}>{installed ? "Desinstalar" : "Instalar"}</button></div>; })}</div>;
+        return <div className="store-content"><div className="play-store-header"><AppGlyph app={apps.find((item) => item.id === "store")!} size={38}/><div><h2>Google Play</h2><p className="muted">Aplicaciones para AndroidOS Web</p></div></div><p className="muted">Instala o desinstala aplicaciones de demostración. No se descargan APKs ni se instalan apps reales.</p>{apps.filter((item) => !["settings","store"].includes(item.id)).map((item) => { const installed = installedApps.includes(item.id); return <div className="store-row" key={item.id}><AppGlyph app={item} size={38}/><div><b>{item.name}</b><small>{item.description}</small></div><button onClick={() => { setInstalledApps((current) => installed ? current.filter((id) => id !== item.id) : [...current, item.id]); setNotice(installed ? item.name + " desinstalada." : item.name + " instalada."); }}>{installed ? "Desinstalar" : "Instalar"}</button></div>; })}</div>;
       case "calendar":
         return <div className="calendar-demo"><h2>{now.toLocaleDateString("es", { month: "long", year: "numeric" })}</h2><div className="calendar-grid">{["L","M","X","J","V","S","D"].map((d) => <b key={d}>{d}</b>)}{Array.from({length: 35}, (_, i) => <span className={i + 1 === now.getDate() ? "today" : ""} key={i}>{i < 31 ? i + 1 : ""}</span>)}</div></div>;
       case "clock":

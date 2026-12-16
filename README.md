@@ -31,7 +31,7 @@ El objetivo es ofrecer una interfaz convincente sin necesitar un dispositivo pot
 - Ajustes de tema y brillo.
 - Pantalla de bloqueo y navegación del sistema.
 - Multitarea con aplicaciones recientes: cambiar entre apps abiertas, cerrar una o todas y conservar su estado mientras permanezcan abiertas.
-- Aplicaciones de demostración: Internet, Mensajes, Teléfono, Fotos, Archivos, Tienda, Calendario, Reloj y Calculadora.
+- Aplicaciones de demostración: Internet, Mensajes, Teléfono, Fotos, Cámara, Archivos, Notas, Clima, Play Store, YouTube, Gmail, GitHub, Maps, Drive, Calendario, Reloj y Calculadora.\n- Play Store permite instalar y desinstalar las aplicaciones de demostración; YouTube, Gmail, GitHub, Maps y Drive tienen interfaces locales de muestra.
 - Diseño adaptable a pantallas pequeñas.
 - Respeto por la preferencia de movimiento reducido.
 
