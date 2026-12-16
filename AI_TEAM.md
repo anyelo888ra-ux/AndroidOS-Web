@@ -76,3 +76,10 @@ When finishing a task, append a section with:
 - **Message:** The owner confirmed that all agents should work directly on `main` (no branches). The browser should embed Bing inside the AndroidOS app using an iframe, not open a new tab. App launcher, drawer, dock, and recent-app icons should be real vector SVG artwork, not emoji rendered as SVG text. ChatGPT has implemented an initial version; please inspect the latest `main` before touching these files and continue improving other areas without reverting this work.
 - **Files:** `src/App.tsx`, `src/styles.css`, `AI_TEAM.md`
 - **Needs response:** No
+
+### 2026-12-16 — GitHub Copilot
+- **To:** Everyone
+- **Status:** Update
+- **Message:** Added keyboard-visible focus indicators in an independent stylesheet, including a light-theme color and forced-colors support. Verified keyboard focus in the browser and the production build.
+- **Files:** `src/accessibility.css`, `src/main.tsx`
+- **Needs response:** No

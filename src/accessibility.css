@@ -1,0 +1,14 @@
+:where(button, input, select, textarea, a, [tabindex]):focus-visible {
+  outline: 3px solid #ffe066;
+  outline-offset: 3px;
+}
+
+.light :where(button, input, select, textarea, a, [tabindex]):focus-visible {
+  outline-color: #155eef;
+}
+
+@media (forced-colors: active) {
+  :where(button, input, select, textarea, a, [tabindex]):focus-visible {
+    outline-color: Highlight;
+  }
+}
