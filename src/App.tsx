@@ -1,7 +1,34 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
-type AppId = "settings" | "messages" | "phone" | "browser" | "photos" | "files" | "store" | "calendar" | "clock" | "calculator";
+type AppId = "settings" | "messages" | "phone" | "browser" | "photos" | "files" | "store" | "calendar" | "clock" | "calculator" | "camera" | "notes" | "weather";
+type StoredPhoto = { id: number; dataUrl: string; createdAt: string };
+type VirtualFile = { id: number; name: string; content: string; updatedAt: string };
+
+const PHOTO_DB = "androidos-web-media";
+function openPhotoDb(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(PHOTO_DB, 1);
+    request.onupgradeneeded = () => { if (!request.result.objectStoreNames.contains("photos")) request.result.createObjectStore("photos", { keyPath: "id" }); };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+async function readStoredPhotos(): Promise<StoredPhoto[]> {
+  const db = await openPhotoDb();
+  return new Promise((resolve, reject) => { const request = db.transaction("photos", "readonly").objectStore("photos").getAll(); request.onsuccess = () => { db.close(); resolve((request.result as StoredPhoto[]).sort((a,b) => b.id-a.id)); }; request.onerror = () => { db.close(); reject(request.error); }; });
+}
+async function writeStoredPhoto(photo: StoredPhoto): Promise<void> {
+  const db = await openPhotoDb();
+  return new Promise((resolve, reject) => { const request = db.transaction("photos", "readwrite").objectStore("photos").put(photo); request.onsuccess = () => { db.close(); resolve(); }; request.onerror = () => { db.close(); reject(request.error); }; });
+}
+async function deleteStoredPhoto(id: number): Promise<void> {
+  const db = await openPhotoDb();
+  return new Promise((resolve, reject) => { const request = db.transaction("photos", "readwrite").objectStore("photos").delete(id); request.onsuccess = () => { db.close(); resolve(); }; request.onerror = () => { db.close(); reject(request.error); }; });
+}
+function readJson<T>(key: string, fallback: T): T {
+  try { const value = localStorage.getItem(key); return value ? JSON.parse(value) as T : fallback; } catch { return fallback; }
+}
 type AppInfo = { id: AppId; name: string; icon: string; color: string; description: string };
 
 function AppGlyph({ app, size = 48 }: { app: AppInfo; size?: number }) {
@@ -17,6 +44,9 @@ function AppGlyph({ app, size = 48 }: { app: AppInfo; size?: number }) {
     calendar: <><rect x="8" y="11" width="32" height="29" rx="4" {...common} /><path d="M8 19h32M17 7v8M31 7v8M16 26h5M27 26h5M16 33h5" {...common} /></>,
     clock: <><circle cx="24" cy="24" r="16" {...common} /><path d="M24 14v11l8 5" {...common} /></>,
     calculator: <><rect x="10" y="7" width="28" height="34" rx="4" {...common} /><path d="M16 14h16v7H16zM17 28h2M25 28h2M33 28h.1M17 35h2M25 35h2M33 35h.1" {...common} /></>,
+    camera: <><path d="M8 17h7l3-5h12l3 5h7a3 3 0 0 1 3 3v17a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V20a3 3 0 0 1 3-3Z" {...common}/><circle cx="24" cy="27" r="8" {...common}/><circle cx="36" cy="22" r="1.5" fill="#fff"/></>,
+    notes: <><rect x="10" y="7" width="28" height="34" rx="4" {...common}/><path d="M16 17h16M16 24h16M16 31h11" {...common}/></>,
+    weather: <><circle cx="18" cy="17" r="6" {...common}/><path d="M18 5v3M18 26v3M6 17h3M27 17h3M9.5 8.5l2 2M24.5 23.5l2 2M26 30h9a5 5 0 0 0 0-10 8 8 0 0 0-15-2" {...common}/></>,
   };
   return <svg width={size} height={size} viewBox="0 0 48 48" role="img" aria-label={app.name} className="app-glyph"><rect x="1" y="1" width="46" height="46" rx="14" fill={app.color} /><g>{artwork[app.id]}</g></svg>;
 }
@@ -32,6 +62,9 @@ const apps: AppInfo[] = [
   { id: "calendar", name: "Calendario", icon: "🗓️", color: "#e16c62", description: "Organiza tus días" },
   { id: "clock", name: "Reloj", icon: "🕒", color: "#64748b", description: "Hora y temporizador" },
   { id: "calculator", name: "Calculadora", icon: "🧮", color: "#64748b", description: "Operaciones básicas" },
+  { id: "camera", name: "Cámara", icon: "📷", color: "#536b82", description: "Captura fotos con tu cámara" },
+  { id: "notes", name: "Notas", icon: "📝", color: "#d6a64d", description: "Notas guardadas en este dispositivo" },
+  { id: "weather", name: "Clima", icon: "🌤️", color: "#4388e8", description: "Información meteorológica de ejemplo" },
 ];
 
 function App() {
@@ -45,10 +78,22 @@ function App() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [shadeOpen, setShadeOpen] = useState(false);
   const [locked, setLocked] = useState(false);
-  const [wifi, setWifi] = useState(true);
-  const [bluetooth, setBluetooth] = useState(false);
-  const [darkMode, setDarkMode] = useState(true);
-  const [brightness, setBrightness] = useState(82);
+  const [wifi, setWifi] = useState(() => readJson("aow-wifi", true));
+  const [bluetooth, setBluetooth] = useState(() => readJson("aow-bluetooth", false));
+  const [darkMode, setDarkMode] = useState(() => readJson("aow-dark", true));
+  const [brightness, setBrightness] = useState(() => readJson("aow-brightness", 82));
+  const [installedApps, setInstalledApps] = useState<AppId[]>(() => readJson("aow-installed", ["browser","messages","phone","photos","settings","files","store","calendar","clock","calculator","camera"]));
+  const [photos, setPhotos] = useState<StoredPhoto[]>([]);
+  const [cameraError, setCameraError] = useState("");
+  const [cameraReady, setCameraReady] = useState(false);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const cameraStreamRef = useRef<MediaStream | null>(null);
+  const [noteText, setNoteText] = useState(() => readJson("aow-note-text", ""));
+  const [files, setFiles] = useState<VirtualFile[]>(() => readJson("aow-files", []));
+  const [newFileName, setNewFileName] = useState("");
+  const [newFileContent, setNewFileContent] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("");
+  const [callHistory, setCallHistory] = useState<string[]>(() => readJson("aow-call-history", []));
   const [query, setQuery] = useState("");
   const [calc, setCalc] = useState("");
   const [browserQuery, setBrowserQuery] = useState("");
@@ -62,10 +107,33 @@ function App() {
     const timer = window.setInterval(() => setNow(new Date()), 1000);
     return () => window.clearInterval(timer);
   }, []);
+  useEffect(() => { localStorage.setItem("aow-wifi", JSON.stringify(wifi)); }, [wifi]);
+  useEffect(() => { localStorage.setItem("aow-bluetooth", JSON.stringify(bluetooth)); }, [bluetooth]);
+  useEffect(() => { localStorage.setItem("aow-dark", JSON.stringify(darkMode)); }, [darkMode]);
+  useEffect(() => { localStorage.setItem("aow-brightness", JSON.stringify(brightness)); }, [brightness]);
+  useEffect(() => { localStorage.setItem("aow-installed", JSON.stringify(installedApps)); }, [installedApps]);
+  useEffect(() => { localStorage.setItem("aow-note-text", JSON.stringify(noteText)); }, [noteText]);
+  useEffect(() => { localStorage.setItem("aow-files", JSON.stringify(files)); }, [files]);
+  useEffect(() => { localStorage.setItem("aow-call-history", JSON.stringify(callHistory)); }, [callHistory]);
+  useEffect(() => { readStoredPhotos().then(setPhotos).catch(() => setNotice("No se pudo abrir el almacenamiento de Fotos.")); }, []);
+  useEffect(() => {
+    if (activeApp !== "camera") { cameraStreamRef.current?.getTracks().forEach((track) => track.stop()); cameraStreamRef.current = null; setCameraReady(false); return; }
+    let cancelled = false;
+    setCameraError("");
+    if (!navigator.mediaDevices?.getUserMedia) { setCameraError("Este navegador no permite acceder a la cámara. Usa HTTPS y un navegador compatible."); return; }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false }).then((stream) => {
+      if (cancelled) { stream.getTracks().forEach((track) => track.stop()); return; }
+      cameraStreamRef.current = stream;
+      if (videoRef.current) { videoRef.current.srcObject = stream; void videoRef.current.play().catch(() => undefined); }
+      setCameraReady(true);
+    }).catch(() => setCameraError("No se pudo acceder a la cámara. Revisa los permisos del navegador."));
+    return () => { cancelled = true; cameraStreamRef.current?.getTracks().forEach((track) => track.stop()); cameraStreamRef.current = null; };
+  }, [activeApp]);
 
   const time = now.toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit" });
   const date = now.toLocaleDateString("es", { weekday: "long", day: "numeric", month: "long" });
-  const visibleApps = useMemo(() => apps.filter((app) => app.name.toLowerCase().includes(query.toLowerCase())), [query]);
+  const installedAppList = useMemo(() => apps.filter((app) => installedApps.includes(app.id)), [installedApps]);
+  const visibleApps = useMemo(() => installedAppList.filter((app) => app.name.toLowerCase().includes(query.toLowerCase())), [installedAppList, query]);
   const open = (id: AppId) => {
     setOpenApps((current) => [id, ...current.filter((appId) => appId !== id)]);
     setClosingApps((current) => current.filter((appId) => appId !== id));
@@ -179,7 +247,7 @@ function App() {
           <button className="primary-action" onClick={() => setNotice("Nuevo mensaje: función de demostración")}>＋ Nuevo mensaje</button>
         </div>;
       case "phone":
-        return <div className="dialer"><div className="dial-display">••• ••• ••••</div><div className="dial-grid">{["1","2","3","4","5","6","7","8","9","*","0","#"].map((n) => <button key={n} onClick={() => setNotice("Marcador: " + n)}>{n}</button>)}</div><button className="call-button" onClick={() => setNotice("Las llamadas reales no están disponibles en esta simulación.")}>📞</button><small className="muted">Marcador visual · No realiza llamadas</small></div>;
+        return <div className="dialer"><div className="dial-display">{phoneNumber || "Introduce un número"}</div><div className="dial-grid">{["1","2","3","4","5","6","7","8","9","*","0","#"].map((n) => <button key={n} onClick={() => { setPhoneNumber((value) => value + n); try { const AudioCtor = window.AudioContext; const audio = new AudioCtor(); const frequencies: Record<string, number[]> = { "1":[697,1209],"2":[697,1336],"3":[697,1477],"4":[770,1209],"5":[770,1336],"6":[770,1477],"7":[852,1209],"8":[852,1336],"9":[852,1477],"*":[941,1209],"0":[941,1336],"#":[941,1477] }; const tones = frequencies[n]; tones.forEach((frequency) => { const oscillator = audio.createOscillator(); const gain = audio.createGain(); oscillator.frequency.value = frequency; gain.gain.value = 0.035; oscillator.connect(gain); gain.connect(audio.destination); oscillator.start(); oscillator.stop(audio.currentTime + 0.12); }); window.setTimeout(() => void audio.close(), 180); } catch { /* Audio is optional. */ } }}>{n}</button>)}</div><div className="phone-actions"><button className="call-button" onClick={() => { if (phoneNumber) setCallHistory((items) => [phoneNumber + " · " + new Date().toLocaleString("es"), ...items].slice(0, 20)); setNotice(phoneNumber ? "Llamada simulada registrada." : "Introduce un número primero."); setPhoneNumber(""); }}>📞</button><button className="clear-number" onClick={() => setPhoneNumber("")}>Borrar</button></div><small className="muted">Llamadas simuladas · No conecta con redes telefónicas</small><div className="call-history"><b>Historial reciente</b>{callHistory.length ? callHistory.map((call) => <small key={call}>{call}</small>) : <small>Sin llamadas todavía</small>}</div></div>;
       case "browser":
         return <div className="browser-demo browser-full">
           <div className="browser-toolbar">
@@ -195,12 +263,18 @@ function App() {
           </div>
           <iframe key={browserUrl + browserReload} className="browser-frame" title="Navegador web con Bing" src={browserUrl} referrerPolicy="strict-origin-when-cross-origin" />
         </div>;
+      case "camera":
+        return <div className="camera-app"><div className="camera-view">{cameraError ? <p>{cameraError}</p> : <video ref={videoRef} autoPlay muted playsInline />}{!cameraReady && !cameraError && <span>Solicitando permiso de cámara…</span>}</div><button className="camera-shutter" disabled={!cameraReady} onClick={() => { const video = videoRef.current; if (!video || !video.videoWidth) return; const canvas = document.createElement("canvas"); canvas.width = video.videoWidth; canvas.height = video.videoHeight; const context = canvas.getContext("2d"); if (!context) return; context.drawImage(video, 0, 0); const photo: StoredPhoto = { id: Date.now(), dataUrl: canvas.toDataURL("image/jpeg", 0.82), createdAt: new Date().toLocaleString("es") }; writeStoredPhoto(photo).then(() => { setPhotos((items) => [photo, ...items]); setNotice("Foto guardada en la Galería."); }).catch(() => setNotice("No se pudo guardar la foto.")); }}>Tomar foto</button><small className="muted">La cámara requiere permiso y conexión HTTPS.</small></div>;
       case "photos":
-        return <div className="photo-grid">{["🌅","🌊","🌲","🏔️","🌆","🌸","🌌","🌻","🏝️"].map((emoji, i) => <div className={"photo-tile tile-" + i} key={i}>{emoji}</div>)}</div>;
+        return <div className="gallery-content"><div className="gallery-heading"><b>Fotos guardadas</b><small>{photos.length} elementos</small></div>{photos.length ? <div className="photo-grid">{photos.map((photo) => <article className="saved-photo" key={photo.id}><img src={photo.dataUrl} alt={"Foto " + photo.createdAt}/><button onClick={() => { deleteStoredPhoto(photo.id).then(() => setPhotos((items) => items.filter((item) => item.id !== photo.id))); }}>Eliminar</button></article>)}</div> : <div className="gallery-empty">Aún no hay fotos. Abre Cámara y toma una foto para verla aquí.</div>}</div>;
       case "files":
-        return <div className="file-list">{[["📁","Descargas"],["🖼️","Imágenes"],["🎵","Audio"],["📄","Documentos"],["📦","Archivos recientes"]].map(([icon, name]) => <button className="setting-row" key={name} onClick={() => setNotice(name + " está vacío en esta demo")}><span>{icon}</span><div><b>{name}</b><small>Carpeta local de ejemplo</small></div><i>›</i></button>)}</div>;
+        return <div className="file-manager"><h3>Archivos de este dispositivo</h3><p className="muted">Tus documentos se guardan localmente en este navegador.</p><input value={newFileName} onChange={(e) => setNewFileName(e.target.value)} placeholder="Nombre del archivo (ej. ideas.txt)"/><textarea value={newFileContent} onChange={(e) => setNewFileContent(e.target.value)} placeholder="Contenido del archivo…"/><button className="primary-action" onClick={() => { if (!newFileName.trim()) { setNotice("Escribe un nombre para el archivo."); return; } setFiles((items) => [{ id: Date.now(), name: newFileName.trim(), content: newFileContent, updatedAt: new Date().toLocaleString("es") }, ...items]); setNewFileName(""); setNewFileContent(""); setNotice("Archivo guardado."); }}>Guardar archivo</button><div className="virtual-files">{files.map((file) => <article key={file.id}><div><b>📄 {file.name}</b><small>{file.updatedAt} · {file.content.length} caracteres</small></div><button onClick={() => { const blob = new Blob([file.content], { type: "text/plain;charset=utf-8" }); const url = URL.createObjectURL(blob); const anchor = document.createElement("a"); anchor.href = url; anchor.download = file.name; anchor.click(); URL.revokeObjectURL(url); }}>Exportar</button><button onClick={() => setFiles((items) => items.filter((item) => item.id !== file.id))}>Eliminar</button></article>)}</div></div>;
+      case "notes":
+        return <div className="notes-app"><h3>Notas rápidas</h3><p className="muted">Se guardan automáticamente en este dispositivo.</p><textarea value={noteText} onChange={(event) => setNoteText(event.target.value)} placeholder="Escribe tus ideas aquí…"/><small>{noteText.length} caracteres guardados</small></div>;
+      case "weather":
+        return <div className="weather-app"><div className="weather-big">☀️ <strong>24°</strong></div><h3>Despejado</h3><p>Pronóstico de demostración</p><div className="weather-details"><span>Sensación térmica <b>25°</b></span><span>Humedad <b>48%</b></span><span>Viento <b>12 km/h</b></span></div><small>Datos ficticios; no representan el clima en tiempo real.</small></div>;
       case "store":
-        return <div className="store-content"><h2>Descubre aplicaciones</h2><p className="muted">Catálogo ficticio para la demostración.</p>{[["🎨","Studio creativo","Personaliza tu espacio"],["🌤️","Clima","Consulta el tiempo"],["🎧","Música","Tu sonido favorito"]].map(([icon, name, desc]) => <div className="store-row" key={name}><span>{icon}</span><div><b>{name}</b><small>{desc}</small></div><button onClick={() => setNotice(name + " — próximamente")}>Ver</button></div>)}</div>;
+        return <div className="store-content"><h2>Catálogo de aplicaciones</h2><p className="muted">Instala o desinstala las apps de demostración. No se descargan APKs.</p>{apps.filter((item) => ["camera","notes","weather"].includes(item.id)).map((item) => { const installed = installedApps.includes(item.id); return <div className="store-row" key={item.id}><AppGlyph app={item} size={38}/><div><b>{item.name}</b><small>{item.description}</small></div><button onClick={() => { setInstalledApps((current) => installed ? current.filter((id) => id !== item.id) : [...current, item.id]); setNotice(installed ? item.name + " desinstalada." : item.name + " instalada."); }}>{installed ? "Desinstalar" : "Instalar"}</button></div>; })}</div>;
       case "calendar":
         return <div className="calendar-demo"><h2>{now.toLocaleDateString("es", { month: "long", year: "numeric" })}</h2><div className="calendar-grid">{["L","M","X","J","V","S","D"].map((d) => <b key={d}>{d}</b>)}{Array.from({length: 35}, (_, i) => <span className={i + 1 === now.getDate() ? "today" : ""} key={i}>{i < 31 ? i + 1 : ""}</span>)}</div></div>;
       case "clock":
@@ -219,9 +293,9 @@ function App() {
             <div className="home-content">
               <div className="weather-widget"><div><span className="weather-icon">☀️</span><b>24°</b><small>Clima despejado</small></div><span className="weather-place">Tu ubicación</span></div>
               <div className="home-clock"><strong>{time}</strong><span>{date}</span></div>
-              <div className="home-icons">{apps.slice(0, 4).map((app) => <button className="home-app" key={app.id} onClick={() => open(app.id)}><AppGlyph app={app} /><small>{app.name}</small></button>)}</div>
+              <div className="home-icons">{installedAppList.slice(0, 4).map((app) => <button className="home-app" key={app.id} onClick={() => open(app.id)}><AppGlyph app={app} /><small>{app.name}</small></button>)}</div>
               <button className="search-widget" onClick={() => open("browser")}><span>G</span> Buscar en Internet <span className="search-mic">🎙️</span></button>
-              <div className="dock">{apps.slice(4, 8).map((app) => <button key={app.id} aria-label={app.name} onClick={() => open(app.id)}><AppGlyph app={app} size={42} /></button>)}</div>
+              <div className="dock">{installedAppList.slice(4, 8).map((app) => <button key={app.id} aria-label={app.name} onClick={() => open(app.id)}><AppGlyph app={app} size={42} /></button>)}</div>
             </div>
             <button className="drawer-handle" onClick={() => setDrawerOpen(!drawerOpen)} aria-label="Abrir aplicaciones"><span /></button>
           </>}
