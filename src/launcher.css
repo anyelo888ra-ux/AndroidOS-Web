@@ -9,10 +9,45 @@
 .home-content {
   position: relative;
   display: grid;
-  grid-template-rows: minmax(74px, auto) 84px minmax(150px, 1fr) 50px 64px 24px;
+  grid-template-rows: 34px minmax(68px, auto) 78px minmax(120px, 1fr) 46px 64px 22px;
   gap: 8px;
   align-content: start;
   padding: 16px 18px 10px;
+}
+
+.home-greeting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 34px;
+}
+
+.home-greeting > div {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.home-greeting small {
+  color: #eef5fbb0;
+  font-size: 8px;
+  letter-spacing: 1.3px;
+}
+
+.home-greeting strong {
+  font: 700 15px Manrope, sans-serif;
+}
+
+.home-greeting button {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 1px solid #ffffff25;
+  border-radius: 50%;
+  color: #fff;
+  background: #ffffff14;
+  cursor: pointer;
 }
 
 .launcher-clock-widget {
@@ -372,7 +407,7 @@
   }
 
   .home-content {
-    grid-template-rows: minmax(82px, auto) 92px minmax(170px, 1fr) 48px 66px 24px;
+    grid-template-rows: 36px minmax(78px, auto) 88px minmax(150px, 1fr) 48px 66px 24px;
     padding-inline: 28px;
   }
 
@@ -394,7 +429,7 @@
 
 @media (max-height: 700px) {
   .home-content {
-    grid-template-rows: 62px 76px minmax(120px, 1fr) 44px 58px 20px;
+    grid-template-rows: 30px 58px 72px minmax(100px, 1fr) 42px 58px 18px;
     padding-top: 8px;
   }
 
