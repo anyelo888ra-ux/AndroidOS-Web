@@ -167,3 +167,26 @@
 .light .repo-card{background:#f0f4f8;color:#172435}
 .light .video-card{color:#172435}
 .light .mail-row small,.light .mail-row time,.light .github-profile small,.light .repo-card small,.light .repo-card span,.light .drive-file small{color:#65758a}
+
+
+/* Launcher refresh — original AndroidOS Web home experience */
+.home-greeting{display:flex;align-items:center;justify-content:space-between;margin:2px 3px 0}
+.home-greeting>div{display:flex;flex-direction:column;gap:3px}
+.home-greeting small{font-size:8px;font-weight:800;letter-spacing:2px;color:#ffffffa8}
+.home-greeting strong{font:700 17px Manrope,sans-serif;letter-spacing:-.3px}
+.home-greeting>button{width:34px;height:34px;border:1px solid #ffffff35;border-radius:50%;background:#ffffff1b;color:inherit;font-size:17px;cursor:pointer;backdrop-filter:blur(14px)}
+.home-clock{margin:18px 4px 20px}
+.home-clock strong{font-size:59px;line-height:1.05}
+.home-icons{gap:15px 9px;margin-bottom:18px}
+.home-app{gap:6px}
+.home-app .app-glyph{width:47px;height:47px}
+.home-app small{font-size:9px;font-weight:600;max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.search-widget{min-height:46px;padding:8px 14px;border-radius:25px;background:#f8fafc;color:#3f4b5b}
+.search-brand{font:500 25px Manrope,sans-serif;color:#4285f4;line-height:1}
+.search-label{font-size:11px;color:#657184}
+.search-mic{font-size:16px;color:#718096}
+.dock{margin: auto 0 3px;padding:11px 12px;border-radius:27px;background:#ffffff2b;border-color:#ffffff38;box-shadow:0 12px 30px #08111f24}
+.dock button{width:51px;height:51px;border-radius:17px;background:#ffffff0c!important}
+.dock button:focus-visible,.home-greeting>button:focus-visible,.home-app:focus-visible,.search-widget:focus-visible{outline:2px solid #d9edff;outline-offset:3px}
+@media(max-height:700px){.home-greeting{margin-top:0}.home-clock{margin:10px 4px 13px}.home-clock strong{font-size:46px}.home-icons{gap:9px 7px;margin-bottom:12px}.home-app .app-glyph{width:42px;height:42px}.dock{padding:7px 10px}.dock button{width:44px;height:44px}}
+@media(max-width:360px){.home-content{padding-left:16px;padding-right:16px}.home-icons{gap:12px 5px}.home-app .app-glyph{width:43px;height:43px}}
