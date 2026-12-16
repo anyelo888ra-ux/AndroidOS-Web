@@ -82,7 +82,7 @@ function App() {
   const [bluetooth, setBluetooth] = useState(() => readJson("aow-bluetooth", false));
   const [darkMode, setDarkMode] = useState(() => readJson("aow-dark", true));
   const [brightness, setBrightness] = useState(() => readJson("aow-brightness", 82));
-  const [installedApps, setInstalledApps] = useState<AppId[]>(() => readJson("aow-installed", ["browser","messages","phone","photos","settings","files","store","calendar","clock","calculator","camera"]));
+  const [installedApps, setInstalledApps] = useState<AppId[]>(() => readJson("aow-installed", ["browser","messages","phone","photos","settings","files","store","calendar","clock","calculator","camera"] as AppId[]));
   const [photos, setPhotos] = useState<StoredPhoto[]>([]);
   const [cameraError, setCameraError] = useState("");
   const [cameraReady, setCameraReady] = useState(false);
