@@ -103,3 +103,15 @@
 .light .wallpaper-choices button,.light .pin-config button{background:#e0e9f2;color:#172435;border-color:#17243518}
 .light .wallpaper-choices button.selected{background:#b6d7ff}
 .light .pin-config input,.light .lock-pin-form input{background:#fff;color:#172435;border-color:#17243522}
+
+
+/* Browser tab strip */
+.browser-tabs{display:flex;align-items:center;gap:5px;overflow-x:auto;flex:0 0 auto;padding:1px 1px 4px}
+.browser-tab{display:flex;align-items:center;min-width:0;max-width:125px;border-radius:11px;background:#ffffff0c;border:1px solid #ffffff12}
+.browser-tab.active{background:#ffffff1b;border-color:#ffffff35}
+.browser-tab button{border:0;background:transparent;color:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:7px 8px;font-size:9px}
+.browser-tab button:last-child{font-size:14px;padding:5px 7px}
+.browser-tabs .new-browser-tab{flex:0 0 27px;width:27px;height:27px;border:0;border-radius:9px;background:#ffffff16;color:inherit;font-size:16px}
+.light .browser-tab{background:#e0e9f2;border-color:#17243512}
+.light .browser-tab.active{background:#cbdceb}
+.light .browser-tabs .new-browser-tab{background:#e0e9f2;color:#172435}
