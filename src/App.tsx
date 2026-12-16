@@ -224,7 +224,7 @@ function App() {
             </div>
             <button className="drawer-handle" onClick={() => setDrawerOpen(!drawerOpen)} aria-label="Abrir aplicaciones"><span /></button>
           </>}
-          {drawerOpen && !locked && <div className="drawer-panel"><div className="drawer-title">Todas las aplicaciones</div><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar aplicaciones" autoFocus /><div className="drawer-grid">{visibleApps.map((app) => <button className="home-app" key={app.id} onClick={() => open(app.id)}><span style={{ background: app.color }}>{app.icon}</span><small>{app.name}</small></button>)}</div></div>}
+          {drawerOpen && !locked && <div className="drawer-panel"><div className="drawer-title">Todas las aplicaciones</div><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar aplicaciones" autoFocus /><div className="drawer-grid">{visibleApps.map((app) => <button className="home-app" key={app.id} onClick={() => open(app.id)}><AppGlyph app={app} size={46} /><small>{app.name}</small></button>)}</div></div>}
           {shadeOpen && <div className="shade-panel"><div className="shade-top"><span>{time}</span><button onClick={() => setShadeOpen(false)}>⌄</button></div><div className="quick-grid"><button className={wifi ? "quick-on" : ""} onClick={() => setWifi(!wifi)}>ᯤ<small>Internet</small></button><button className={bluetooth ? "quick-on" : ""} onClick={() => setBluetooth(!bluetooth)}>ᛒ<small>Bluetooth</small></button><button onClick={() => setDarkMode(!darkMode)}>◐<small>Tema</small></button><button onClick={() => setNotice("Modo avión: demostración")}>✈<small>Avión</small></button></div><div className="brightness-control">☀ <input aria-label="Brillo de pantalla" type="range" min="20" max="100" value={brightness} onChange={(e) => setBrightness(Number(e.target.value))} /></div><h3>Notificaciones</h3><div className="notification"><b>AndroidOS Web</b><p>{notice}</p><small>Ahora</small></div><button className="shade-settings" onClick={() => open("settings")}>⚙ Abrir ajustes</button></div>}
           {openApps.map((id) => {
             const app = apps.find((item) => item.id === id)!;
@@ -256,7 +256,7 @@ function App() {
                 const app = apps.find((item) => item.id === id)!;
                 return <article className={`recent-card${closingApps.includes(id) ? " is-closing" : ""}`} key={id} onAnimationEnd={(event) => { if (event.animationName === "recent-card-close") removeClosedApp(id); }}>
                   <button className="recent-open" onClick={() => open(id)} aria-label={`Volver a ${app.name}`}>
-                    <span className="recent-preview" style={{ background: `linear-gradient(145deg, ${app.color}55, #172334)` }}><span style={{ background: app.color }}>{app.icon}</span><small>{app.name}</small></span>
+                    <span className="recent-preview" style={{ background: `linear-gradient(145deg, ${app.color}55, #172334)` }}><AppGlyph app={app} size={36} /><small>{app.name}</small></span>
                     <span className="recent-app-name">{app.name}</span>
                   </button>
                   <button className="recent-close" onClick={() => closeApp(id)} aria-label={`Cerrar ${app.name}`}>✕</button>
