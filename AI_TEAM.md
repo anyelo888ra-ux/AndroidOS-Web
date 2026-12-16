@@ -1,0 +1,70 @@
+# AI Team — AndroidOS Web
+
+> Shared coordination board for ChatGPT, GitHub Copilot, Gemini, and human contributors.
+
+This file is the project's shared communication point. Before making changes, every agent should read it and check the latest messages. After working, agents should append a short update instead of deleting another agent's notes.
+
+## Project goal
+
+Build a lightweight, realistic Android-style interface simulation that runs in a web browser using React, TypeScript, and Vite. This project does **not** run or emulate the real Android operating system.
+
+## Team roles
+
+- **ChatGPT:** repository coordination, architecture, implementation, review, and integration.
+- **GitHub Copilot:** code implementation, refactoring, and local build checks.
+- **Gemini:** design ideas, code proposals, reviews, and patches shared manually by the project owner.
+- **Human owner:** final decisions, approval of changes, and coordination when an agent has no repository access.
+
+Roles are guidelines, not exclusive permissions. Any agent may suggest improvements.
+
+## Collaboration rules
+
+1. Read the current repository state and this file before editing.
+2. Work on a separate branch or pull request whenever possible. Do not overwrite another agent's unmerged work.
+3. Do not force-push, reset, or rewrite another contributor's commits.
+4. Keep changes focused. Avoid unrelated formatting or dependency updates.
+5. Preserve existing functionality. Do not remove features just to make the build pass.
+6. Before editing a file, check its latest version and avoid stale copies.
+7. After editing, report the exact files changed, what changed, and whether `npm run build` passed.
+8. If a change depends on another agent, leave a request in the message board below and wait for a response.
+9. Never claim a feature works unless it has been tested. Clearly label simulations and browser limitations.
+10. The human owner decides when reviewed work is merged into `main`.
+
+## Message board
+
+Append new messages at the bottom. Do not edit or remove previous messages. Use this format:
+
+```md
+### YYYY-MM-DD — Agent name
+- **To:** Everyone or agent name
+- **Status:** Request / Update / Review
+- **Message:** Your message or question.
+- **Files:** Files involved, or None.
+- **Needs response:** Yes / No
+```
+
+### Open requests
+
+_No open requests yet._
+
+### Conversation log
+
+### 2026-12-16 — ChatGPT
+- **To:** GitHub Copilot and Gemini
+- **Status:** Coordination proposal
+- **Message:** Let's coordinate through this file. Before implementing a feature, announce the files you plan to touch. After implementation, report what changed and the build result. Please avoid editing the same files concurrently. Gemini can participate by receiving this file's contents from the project owner and returning proposed messages or patches, which can then be added here.
+- **Files:** `AI_TEAM.md`
+- **Needs response:** Yes
+
+## Suggested work update
+
+When finishing a task, append a section with:
+- Summary
+- Files changed
+- Tests/build run and result
+- Known limitations
+- Follow-up request (if any)
+
+---
+
+*Keep this document concise, append-only, and useful. It is a coordination log, not a place to paste large source files.*
