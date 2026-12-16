@@ -78,17 +78,25 @@ const apps: AppInfo[] = [
   { id: "drive", name: "Drive", icon: "▲", color: "#16865a", description: "Archivos de ejemplo" },
 ];
 
+type SessionSnapshot = { activeApp: AppId | null; openApps: AppId[]; homePage: number; locked: boolean; browserUrl: string; browserHistory: string[]; browserHistoryIndex: number; };
+
 function App() {
+  const restored = useRef<SessionSnapshot | null>(readJson("aow-session-restore", null));
+  const [embedded] = useState(() => { try { return window.self !== window.top; } catch { return true; } });
+  const [homePage, setHomePage] = useState(() => readJson("aow-home-page", 0));
+  const [homeOrder, setHomeOrder] = useState<AppId[]>(() => readJson("aow-home-order", []));
+  const [draggedApp, setDraggedApp] = useState<AppId | null>(null);
+  const homeTouchStart = useRef<{x:number;y:number}|null>(null);
   const [now, setNow] = useState(new Date());
-  const [activeApp, setActiveApp] = useState<AppId | null>(null);
-  const [openApps, setOpenApps] = useState<AppId[]>([]);
+  const [activeApp, setActiveApp] = useState<AppId | null>(() => restored.current?.activeApp ?? null);
+  const [openApps, setOpenApps] = useState<AppId[]>(() => restored.current?.openApps ?? []);
   const [recentsOpen, setRecentsOpen] = useState(false);
   const [minimizingApp, setMinimizingApp] = useState<AppId | null>(null);
   const [closingApps, setClosingApps] = useState<AppId[]>([]);
   const [closingVisibleApp, setClosingVisibleApp] = useState<AppId | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [shadeOpen, setShadeOpen] = useState(false);
-  const [locked, setLocked] = useState(false);
+  const [locked, setLocked] = useState(() => readJson("aow-lock-screen", false) || restored.current?.locked || false);
   const [wifi, setWifi] = useState(() => readJson("aow-wifi", true));
   const [bluetooth, setBluetooth] = useState(() => readJson("aow-bluetooth", false));
   const [darkMode, setDarkMode] = useState(() => readJson("aow-dark", true));
@@ -127,14 +135,51 @@ function App() {
   const [query, setQuery] = useState("");
   const [calc, setCalc] = useState("");
   const [browserQuery, setBrowserQuery] = useState("");
-  const [browserUrl, setBrowserUrl] = useState("https://www.bing.com/search?q=");
-  const [browserHistory, setBrowserHistory] = useState<string[]>(["https://www.bing.com/search?q="]);
-  const [browserHistoryIndex, setBrowserHistoryIndex] = useState(0);
+  const [browserUrl, setBrowserUrl] = useState(() => restored.current?.browserUrl ?? "https://www.bing.com/search?q=");
+  const [browserHistory, setBrowserHistory] = useState<string[]>(() => restored.current?.browserHistory ?? ["https://www.bing.com/search?q="]);
+  const [browserHistoryIndex, setBrowserHistoryIndex] = useState(() => restored.current?.browserHistoryIndex ?? 0);
   const [browserReload, setBrowserReload] = useState(0);
   const [browserTabs, setBrowserTabs] = useState<string[]>(["https://www.bing.com/search?q="]);
   const [activeBrowserTab, setActiveBrowserTab] = useState(0);
   const [notice, setNotice] = useState("AndroidOS Web está listo para explorar.");
 
+  useEffect(() => { localStorage.setItem("aow-home-page", JSON.stringify(homePage)); }, [homePage]);
+  useEffect(() => { localStorage.setItem("aow-home-order", JSON.stringify(homeOrder)); }, [homeOrder]);
+  useEffect(() => { localStorage.setItem("aow-lock-screen", JSON.stringify(locked)); }, [locked]);
+  useEffect(() => {
+    localStorage.setItem("aow-session-restore", JSON.stringify({ activeApp, openApps, homePage, locked, browserUrl, browserHistory, browserHistoryIndex } satisfies SessionSnapshot));
+  }, [activeApp, openApps, homePage, locked, browserUrl, browserHistory, browserHistoryIndex]);
+  useEffect(() => {
+    const clearRestore = window.setTimeout(() => localStorage.removeItem("aow-session-restore"), 1800);
+    return () => window.clearTimeout(clearRestore);
+  }, []);
+  useEffect(() => {
+    let currentFingerprint = "";
+    let checking = false;
+    const fingerprint = async () => {
+      try {
+        const response = await fetch(`${import.meta.env.BASE_URL}index.html?update-check=${Date.now()}`, { cache: "no-store" });
+        if (!response.ok) return "";
+        const html = await response.text();
+        return [...html.matchAll(/(?:src|href)="([^"]+\/assets\/[^"]+)"/g)].map((match) => match[1]).sort().join("|");
+      } catch { return ""; }
+    };
+    const checkForUpdate = async () => {
+      if (checking || document.visibilityState === "hidden") return;
+      checking = true;
+      const nextFingerprint = await fingerprint();
+      if (!currentFingerprint) currentFingerprint = nextFingerprint;
+      else if (nextFingerprint && nextFingerprint !== currentFingerprint) {
+        localStorage.setItem("aow-session-restore", JSON.stringify({ activeApp, openApps, homePage, locked, browserUrl, browserHistory, browserHistoryIndex } satisfies SessionSnapshot));
+        window.location.reload();
+        return;
+      }
+      checking = false;
+    };
+    void checkForUpdate();
+    const timer = window.setInterval(() => { void checkForUpdate(); }, 45000);
+    return () => window.clearInterval(timer);
+  }, [activeApp, openApps, homePage, locked, browserUrl, browserHistory, browserHistoryIndex]);
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 1000);
     return () => window.clearInterval(timer);
@@ -179,6 +224,22 @@ function App() {
   const time = now.toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit" });
   const date = now.toLocaleDateString("es", { weekday: "long", day: "numeric", month: "long" });
   const installedAppList = useMemo(() => apps.filter((app) => installedApps.includes(app.id)), [installedApps]);
+  const orderedHomeApps = useMemo(() => {
+    const validOrder = homeOrder.filter((id) => installedApps.includes(id));
+    const missing = installedApps.filter((id) => !validOrder.includes(id));
+    return [...validOrder, ...missing].map((id) => apps.find((app) => app.id === id)).filter((app): app is AppInfo => Boolean(app));
+  }, [homeOrder, installedApps]);
+  const homePageCount = Math.max(1, Math.ceil(orderedHomeApps.length / 8));
+  const visibleHomeApps = orderedHomeApps.slice(homePage * 8, homePage * 8 + 8);
+  const moveHomePage = (direction: number) => setHomePage((page) => Math.min(homePageCount - 1, Math.max(0, page + direction)));
+  const dropHomeApp = (targetId: AppId) => {
+    if (!draggedApp || draggedApp === targetId) return;
+    const order = orderedHomeApps.map((app) => app.id);
+    const from = order.indexOf(draggedApp), to = order.indexOf(targetId);
+    if (from < 0 || to < 0) return;
+    order.splice(from, 1); order.splice(to, 0, draggedApp);
+    setHomeOrder(order); setHomePage(Math.floor(to / 8)); setDraggedApp(null);
+  };
   const visibleApps = useMemo(() => installedAppList.filter((app) => app.name.toLowerCase().includes(query.toLowerCase())), [installedAppList, query]);
   const dockAppList = useMemo(() => dockApps
     .map((id) => apps.find((app) => app.id === id))
@@ -378,12 +439,12 @@ function App() {
   };
 
   return (
-    <main className={darkMode ? "device-shell dark" : "device-shell light"}>
+    <main className={`device-shell ${darkMode ? "dark" : "light"}${embedded ? " embedded" : ""}`}>
       <div className="device-frame" style={{ filter: `brightness(${0.65 + brightness / 285})` }}>
         <div className={`wallpaper wallpaper-${wallpaperStyle}`}>
           <div className="status-bar"><span onClick={() => setShadeOpen(!shadeOpen)}>{time}</span><span title={"Batería " + batteryLevel + "%"} onClick={() => setShadeOpen(!shadeOpen)}>◈ {wifi ? "ᯤ" : "⌁"} ▰ {batteryLevel}%</span></div>
           {locked ? <div className="lock-screen" onTouchStart={(event) => { touchStartY.current = event.touches[0]?.clientY ?? null; }} onTouchEnd={(event) => { const endY = event.changedTouches[0]?.clientY ?? 0; if (touchStartY.current !== null && touchStartY.current - endY > 35) { if (pinCode) setShowPinInput(true); else setLocked(false); } touchStartY.current = null; }}><div className="lock-time">{time}</div><div className="lock-date">{date}</div>{showPinInput && pinCode ? <form className="lock-pin-form" onSubmit={(event) => { event.preventDefault(); if (pinInput === pinCode) { setLocked(false); setShowPinInput(false); setPinInput(""); } else { setPinInput(""); setNotice("PIN incorrecto."); } }}><input aria-label="PIN de desbloqueo" type="password" inputMode="numeric" maxLength={4} value={pinInput} onChange={(event) => setPinInput(event.target.value.replace(/\D/g, "").slice(0,4))} placeholder="PIN de 4 dígitos"/><button type="submit">Desbloquear</button></form> : <div className="lock-hint">Desliza hacia arriba para desbloquear</div>}<button className="unlock-button" onClick={() => { if (pinCode) setShowPinInput(true); else setLocked(false); }}>⌃</button></div> : <>
-            <div className="home-content">
+            <div className="home-content" onTouchStart={(event) => { const touch = event.touches[0]; homeTouchStart.current = touch ? {x:touch.clientX,y:touch.clientY} : null; }} onTouchEnd={(event) => { const start = homeTouchStart.current; const touch = event.changedTouches[0]; homeTouchStart.current = null; if (!start || !touch) return; const dx = touch.clientX - start.x, dy = touch.clientY - start.y; if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.25) moveHomePage(dx < 0 ? 1 : -1); }}>
               <div className="home-greeting"><div><small>ANDROIDOS WEB</small><strong>Tu espacio</strong></div><button aria-label="Abrir ajustes" onClick={() => open("settings")}>⚙</button></div>
               <button className="launcher-clock-widget" onClick={() => open("clock")} aria-label="Abrir reloj">
                 <strong>{time}</strong><span>{date}</span>
@@ -396,7 +457,8 @@ function App() {
                   <span>{now.toLocaleDateString("es", { weekday: "short" })}</span><strong>{now.getDate()}</strong><small>{now.toLocaleDateString("es", { month: "short" })}</small>
                 </button>
               </div>
-              <div className="home-icons">{installedAppList.slice(0, 8).map((app) => <button className="home-app" key={app.id} onClick={() => open(app.id)}><AppGlyph app={app} /><small>{app.name}</small></button>)}</div>
+              <div className="home-icons">{visibleHomeApps.map((app) => <button className={`home-app${draggedApp === app.id ? " is-dragging" : ""}`} key={app.id} draggable onDragStart={(event) => { setDraggedApp(app.id); event.dataTransfer.effectAllowed = "move"; event.dataTransfer.setData("text/plain", app.id); }} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); dropHomeApp(app.id); }} onDragEnd={() => setDraggedApp(null)} onClick={() => open(app.id)}><AppGlyph app={app} /><small>{app.name}</small></button>)}</div>
+              <div className="home-pagination" aria-label="Páginas de inicio"><button disabled={homePage === 0} onClick={() => moveHomePage(-1)} aria-label="Página anterior">‹</button><div>{Array.from({length:homePageCount},(_,index)=><button key={index} className={index===homePage?"active":""} onClick={()=>setHomePage(index)} aria-label={`Página ${index+1}`} />)}</div><small>{homePage+1} / {homePageCount}</small><button disabled={homePage >= homePageCount-1} onClick={() => moveHomePage(1)} aria-label="Página siguiente">›</button></div>
               <button className="search-widget" onClick={() => open("browser")}><span className="launcher-search-mark" aria-hidden="true">⌕</span><span>Buscar en Internet</span><span className="search-mic" aria-hidden="true">⌁</span></button>
               <div className={`dock${dockEditing ? " is-editing" : ""}`}>
                 {dockAppList.map((app, index) => <button key={app.id} aria-label={dockEditing ? `Elegir aplicación para la posición ${index + 1}` : app.name} onClick={() => {
@@ -462,7 +524,6 @@ function App() {
           <div className="system-nav"><button onClick={() => { minimizeActiveApp(); setRecentsOpen(false); setDrawerOpen(false); setShadeOpen(false); }} aria-label="Inicio">●</button><button onClick={showRecents} aria-label="Aplicaciones recientes" aria-expanded={recentsOpen}>▢</button><button onClick={() => setLocked(!locked)} aria-label="Bloquear dispositivo">‹</button></div>
         </div>
       </div>
-      <div className="outside-caption"><span className="online-dot" /> ANDROIDOS WEB <span>PREVIEW 0.1</span></div>
     </main>
   );
 }

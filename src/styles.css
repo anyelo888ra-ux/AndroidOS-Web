@@ -190,3 +190,39 @@
 .dock button:focus-visible,.home-greeting>button:focus-visible,.home-app:focus-visible,.search-widget:focus-visible{outline:2px solid #d9edff;outline-offset:3px}
 @media(max-height:700px){.home-greeting{margin-top:0}.home-clock{margin:10px 4px 13px}.home-clock strong{font-size:46px}.home-icons{gap:9px 7px;margin-bottom:12px}.home-app .app-glyph{width:42px;height:42px}.dock{padding:7px 10px}.dock button{width:44px;height:44px}}
 @media(max-width:360px){.home-content{padding-left:16px;padding-right:16px}.home-icons{gap:12px 5px}.home-app .app-glyph{width:43px;height:43px}}
+
+
+/* Minimal black canvas and embedded-host presentation */
+html,body,#root{width:100%;min-height:100%;margin:0;background:#000}
+body{min-height:100vh}
+.device-shell{min-height:100vh;padding:0;background:#000!important;overflow:hidden}
+.device-frame{height:min(900px,100vh);min-height:0}
+.outside-caption{display:none!important}
+.home-content{touch-action:pan-y;user-select:none}
+.home-icons{min-height:142px;align-content:start}
+.home-app{touch-action:pan-y}
+.home-app.is-dragging{opacity:.35;transform:scale(.92)}
+.home-pagination{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 10px;color:#ffffffc9}
+.home-pagination>button{width:24px;height:24px;border:1px solid #ffffff30;border-radius:50%;background:#ffffff13;color:inherit;font-size:18px;line-height:1;cursor:pointer}
+.home-pagination>button:disabled{opacity:.25;cursor:default}
+.home-pagination>div{display:flex;align-items:center;gap:7px}
+.home-pagination>div button{width:6px;height:6px;padding:0;border:0;border-radius:50%;background:#ffffff70;cursor:pointer}
+.home-pagination>div button.active{width:18px;border-radius:8px;background:#fff}
+.home-pagination small{font-size:9px;min-width:25px;text-align:center}
+.device-shell.embedded{display:block;width:100%;height:100vh;min-height:0;padding:0;background:transparent!important}
+.device-shell.embedded .device-frame{width:100%;height:100%;min-height:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;filter:none!important}
+.device-shell.embedded .wallpaper{width:100%;height:100%;min-height:100vh;border-radius:0}
+.device-shell.embedded .status-bar{padding-top:max(10px,env(safe-area-inset-top))}
+.device-shell.embedded .system-nav{padding-bottom:env(safe-area-inset-bottom)}
+.device-shell.embedded .app-window{border-radius:0}
+.device-shell.embedded .drawer-panel{border-radius:0}
+.device-shell.embedded .shade-panel{border-radius:0}
+@media(max-width:480px){
+  .device-frame{width:100%;height:100vh;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+  .wallpaper{border-radius:0}
+  .home-content{padding-left:20px;padding-right:20px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .home-icons{animation:home-page-enter .22s ease both}
+  @keyframes home-page-enter{from{opacity:.65;transform:translateX(9px)}to{opacity:1;transform:translateX(0)}}
+}
