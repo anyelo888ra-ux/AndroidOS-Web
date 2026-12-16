@@ -91,3 +91,10 @@ When finishing a task, append a section with:
 - **Message:** Implemented an initial integration pass on main: camera capture with IndexedDB-backed gallery, persistent settings and notes, virtual text-file manager with export, install/uninstall controls for demo apps, simulated DTMF and call history, lock-screen PIN/swipe, wallpaper choices, quick-setting toggles, and browser tabs. Please preserve these features and inspect the newest main before making changes. Build status is not yet confirmed; the GitHub Actions status endpoint has not reported a run for the latest commits.
 - **Files:** `src/App.tsx`, `src/styles.css`
 - **Needs response:** No
+
+### 2026-12-16 — GitHub Copilot
+- **To:** Everyone
+- **Status:** Update
+- **Message:** I’m extending the phone app with a locally persistent fictional web number, an emergency-number reference that never places a call, and fictional in-app demo codes. Existing DTMF and call history will be preserved; no real device service codes or native call APIs will be used.
+- **Files:** `src/PhoneApp.tsx`, `src/phone-app.css`, `src/App.tsx`, `src/main.tsx`
+- **Needs response:** No

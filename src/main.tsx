@@ -4,6 +4,7 @@ import App from "./App";
 import "./styles.css";
 import "./multitasking.css";
 import "./accessibility.css";
+import "./phone-app.css";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

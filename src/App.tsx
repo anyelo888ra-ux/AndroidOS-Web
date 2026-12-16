@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import PhoneApp from "./PhoneApp";
 
 type AppId = "settings" | "messages" | "phone" | "browser" | "photos" | "files" | "store" | "calendar" | "clock" | "calculator" | "camera" | "notes" | "weather";
 type StoredPhoto = { id: number; dataUrl: string; createdAt: string };
@@ -187,6 +188,25 @@ function App() {
   const openBrowserTab = () => { const url = "https://www.bing.com/search?q="; setBrowserTabs((tabs) => [...tabs, url]); setActiveBrowserTab(browserTabs.length); setBrowserUrl(url); setBrowserQuery(""); setBrowserHistory((history) => [...history, url]); setBrowserHistoryIndex((index) => index + 1); };
   const selectBrowserTab = (index: number) => { const url = browserTabs[index]; if (!url) return; setActiveBrowserTab(index); setBrowserUrl(url); setBrowserQuery(url); };
   const closeBrowserTab = (index: number) => { if (browserTabs.length === 1) { setBrowserTabs(["https://www.bing.com/search?q="]); setActiveBrowserTab(0); setBrowserUrl("https://www.bing.com/search?q="); setBrowserQuery(""); return; } const nextTabs = browserTabs.filter((_, tabIndex) => tabIndex !== index); const nextActive = activeBrowserTab === index ? Math.max(0, index - 1) : activeBrowserTab > index ? activeBrowserTab - 1 : activeBrowserTab; setBrowserTabs(nextTabs); setActiveBrowserTab(nextActive); setBrowserUrl(nextTabs[nextActive]); setBrowserQuery(nextTabs[nextActive]); };
+  const handlePhoneCall = (number: string) => {
+    const dialedNumber = number.trim();
+    let message: string;
+    if (!dialedNumber) {
+      message = "Introduce un número primero.";
+    } else if (dialedNumber === "911") {
+      message = "AndroidOS Web no puede llamar a emergencias. Si existe una emergencia, usa un teléfono real.";
+    } else if (dialedNumber === "*#WEB#") {
+      message = "Código ficticio de demostración: número web asignado. No consulta el dispositivo.";
+    } else if (dialedNumber === "*#DEMO#") {
+      message = "Código ficticio de demostración: estado visual del marcador. No accede al hardware.";
+    } else {
+      setCallHistory((items) => [dialedNumber + " · " + new Date().toLocaleString("es"), ...items].slice(0, 20));
+      message = "Llamada simulada registrada; no se contactó ninguna red telefónica.";
+    }
+    setNotice(message);
+    setPhoneNumber("");
+    return message;
+  };
   const browserBack = () => {
     if (browserHistoryIndex > 0) {
       const next = browserHistoryIndex - 1;
@@ -281,7 +301,12 @@ function App() {
           <button className="primary-action" onClick={() => setNotice("Nuevo mensaje: función de demostración")}>＋ Nuevo mensaje</button>
         </div>;
       case "phone":
-        return <div className="dialer"><div className="dial-display">{phoneNumber || "Introduce un número"}</div><div className="dial-grid">{["1","2","3","4","5","6","7","8","9","*","0","#"].map((n) => <button key={n} onClick={() => { setPhoneNumber((value) => value + n); try { const AudioCtor = window.AudioContext; const audio = new AudioCtor(); const frequencies: Record<string, number[]> = { "1":[697,1209],"2":[697,1336],"3":[697,1477],"4":[770,1209],"5":[770,1336],"6":[770,1477],"7":[852,1209],"8":[852,1336],"9":[852,1477],"*":[941,1209],"0":[941,1336],"#":[941,1477] }; const tones = frequencies[n]; tones.forEach((frequency) => { const oscillator = audio.createOscillator(); const gain = audio.createGain(); oscillator.frequency.value = frequency; gain.gain.value = 0.035; oscillator.connect(gain); gain.connect(audio.destination); oscillator.start(); oscillator.stop(audio.currentTime + 0.12); }); window.setTimeout(() => void audio.close(), 180); } catch { /* Audio is optional. */ } }}>{n}</button>)}</div><div className="phone-actions"><button className="call-button" onClick={() => { if (phoneNumber) setCallHistory((items) => [phoneNumber + " · " + new Date().toLocaleString("es"), ...items].slice(0, 20)); setNotice(phoneNumber ? "Llamada simulada registrada." : "Introduce un número primero."); setPhoneNumber(""); }}>📞</button><button className="clear-number" onClick={() => setPhoneNumber("")}>Borrar</button></div><small className="muted">Llamadas simuladas · No conecta con redes telefónicas</small><div className="call-history"><b>Historial reciente</b>{callHistory.length ? callHistory.map((call) => <small key={call}>{call}</small>) : <small>Sin llamadas todavía</small>}</div></div>;
+        return <PhoneApp
+          phoneNumber={phoneNumber}
+          onPhoneNumberChange={setPhoneNumber}
+          callHistory={callHistory}
+          onCall={handlePhoneCall}
+        />;
       case "browser":
         return <div className="browser-demo browser-full">
           <div className="browser-tabs">{browserTabs.map((tab, index) => <div className={activeBrowserTab === index ? "browser-tab active" : "browser-tab"} key={index}><button onClick={() => selectBrowserTab(index)}>{index + 1}. {tab.includes("bing.com") ? "Bing" : (() => { try { return new URL(tab).hostname; } catch { return "Pestaña"; } })()}</button><button aria-label="Cerrar pestaña" onClick={() => closeBrowserTab(index)}>×</button></div>)}<button className="new-browser-tab" onClick={openBrowserTab} aria-label="Nueva pestaña">＋</button></div>

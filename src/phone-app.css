@@ -1,0 +1,156 @@
+.phone-app {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.web-number-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid #ffffff20;
+  border-radius: 18px;
+  background: #ffffff0d;
+  text-align: left;
+}
+
+.web-number-card > div {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.web-number-card > div > small {
+  color: #aab8c9;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.web-number-card strong {
+  font: 600 14px Manrope, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.web-number-card button,
+.demo-code-list button {
+  border: 1px solid #ffffff20;
+  border-radius: 16px;
+  padding: 9px 12px;
+  color: inherit;
+  background: #ffffff12;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.phone-storage-state {
+  flex-basis: 100%;
+  color: #aab8c9;
+  font-size: 10px;
+}
+
+.phone-storage-warning {
+  color: #ffd166;
+}
+
+.phone-feedback {
+  display: block;
+  padding: 9px 11px;
+  border-radius: 12px;
+  color: #d7e8ff;
+  background: #4388e826;
+  font-size: 10px;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.phone-shortcuts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 16px;
+  background: #ffffff0b;
+  text-align: left;
+}
+
+.phone-shortcuts > strong {
+  font-size: 12px;
+}
+
+.phone-shortcuts > p {
+  margin: 0;
+  color: #aab8c9;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.emergency-shortcut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 11px;
+  border: 1px solid #ef876b55;
+  border-radius: 13px;
+  color: #ffd4c8;
+  background: #ef876b16;
+  cursor: pointer;
+}
+
+.emergency-shortcut span {
+  font: 700 16px Manrope, sans-serif;
+}
+
+.emergency-shortcut small {
+  font-size: 10px;
+}
+
+.demo-code-list {
+  display: grid;
+  gap: 7px;
+}
+
+.demo-code-list button {
+  min-height: 40px;
+  text-align: left;
+}
+
+.light .web-number-card,
+.light .phone-shortcuts {
+  border-color: #14243520;
+  background: #e7edf5;
+}
+
+.light .web-number-card > div > small,
+.light .phone-storage-state,
+.light .phone-shortcuts > p {
+  color: #596a7e;
+}
+
+.light .phone-storage-warning {
+  color: #8a4b00;
+}
+
+.light .phone-feedback {
+  color: #16477e;
+  background: #4388e81c;
+}
+
+.light .web-number-card button,
+.light .demo-code-list button {
+  border-color: #14243525;
+  background: #dce5ef;
+}
+
+.light .emergency-shortcut {
+  border-color: #ad4b35;
+  color: #7d2c20;
+  background: #f9e3dd;
+}
