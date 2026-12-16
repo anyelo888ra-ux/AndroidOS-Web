@@ -226,3 +226,26 @@ body{min-height:100vh}
   .home-icons{animation:home-page-enter .22s ease both}
   @keyframes home-page-enter{from{opacity:.65;transform:translateX(9px)}to{opacity:1;transform:translateX(0)}}
 }
+
+
+/* Custom Key — integrated, configurable touch keyboard */
+.virtual-keyboard{position:absolute;z-index:80;left:0;right:0;bottom:34px;padding:9px 7px 12px;display:flex;flex-direction:column;gap:7px;border-top:1px solid #ffffff20;box-shadow:0 -12px 35px #0008;backdrop-filter:blur(22px)}
+.virtual-keyboard-top{display:flex;justify-content:space-between;align-items:center;padding:0 5px 3px;font-size:10px;font-weight:700;letter-spacing:.5px}
+.virtual-keyboard-top button{border:0;background:transparent;color:inherit;font-size:20px;padding:0 9px}
+.virtual-key-row{display:flex;justify-content:center;gap:4px}
+.virtual-key-row button{flex:1;min-width:0;height:38px;border:1px solid #ffffff16;border-radius:7px;background:#ffffff16;color:inherit;font-size:13px;font-weight:600;box-shadow:0 2px 0 #0003}
+.virtual-key-row button:active{transform:translateY(1px);background:#ffffff35}
+.virtual-key-row .keyboard-wide{flex:4}
+.keyboard-midnight{background:#111722f2;color:#f7f9fc}
+.keyboard-light{background:#e8edf4f5;color:#1c2a3b;border-color:#cbd5e1}
+.keyboard-light .virtual-key-row button{background:#fff;color:#1c2a3b;border-color:#d5dce6;box-shadow:0 2px 0 #c2cad5}
+.keyboard-neon{background:#080d19f5;color:#e9fcff;border-top:1px solid #00e5ff88;box-shadow:0 -8px 30px #00d9ff22}
+.keyboard-neon .virtual-key-row button{background:#102435;border-color:#00c8e455;color:#a8f5ff;box-shadow:0 2px 0 #00566a}
+.keyboard-compact .virtual-key-row button{height:32px;font-size:12px}
+.device-shell{display:flex;align-items:center;justify-content:center;width:100%;min-height:100vh;padding:0 18px;background:#000!important}
+.device-frame{width:min(100%,480px);height:min(900px,100vh);overflow:hidden;border-radius:0}
+.device-shell.embedded{padding:0;align-items:stretch;justify-content:stretch}
+.device-shell.embedded .device-frame{width:100%;height:100%;max-width:none;max-height:none}
+.device-shell.embedded .wallpaper{min-height:100%;height:100%}
+.device-shell.embedded .virtual-keyboard{bottom:34px}
+@media(max-width:520px){.device-shell{padding:0}.device-frame{width:100%;height:100vh;max-width:none}}
