@@ -139,7 +139,16 @@ function App() {
   const [browserTabs, setBrowserTabs] = useState<string[]>(["https://www.bing.com/search?q="]);
   const [activeBrowserTab, setActiveBrowserTab] = useState(0);
   const [notice, setNotice] = useState("AndroidOS Web está listo para explorar.");
+  const [virtualKeyboardEnabled, setVirtualKeyboardEnabled] = useState(() => readJson("aow-vkeyboard-enabled", true));
+  const [keyboardTheme, setKeyboardTheme] = useState(() => readJson("aow-vkeyboard-theme", "midnight"));
+  const [keyboardLayout, setKeyboardLayout] = useState(() => readJson("aow-vkeyboard-layout", "standard"));
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
+  const keyboardTarget = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
+  const keyboardPointer = useRef(false);
 
+  useEffect(() => { localStorage.setItem("aow-vkeyboard-enabled", JSON.stringify(virtualKeyboardEnabled)); }, [virtualKeyboardEnabled]);
+  useEffect(() => { localStorage.setItem("aow-vkeyboard-theme", JSON.stringify(keyboardTheme)); }, [keyboardTheme]);
+  useEffect(() => { localStorage.setItem("aow-vkeyboard-layout", JSON.stringify(keyboardLayout)); }, [keyboardLayout]);
   useEffect(() => { localStorage.setItem("aow-home-page", JSON.stringify(homePage)); }, [homePage]);
   useEffect(() => { localStorage.setItem("aow-home-order", JSON.stringify(homeOrder)); }, [homeOrder]);
   useEffect(() => { localStorage.setItem("aow-lock-screen", JSON.stringify(locked)); }, [locked]);
@@ -370,6 +379,7 @@ function App() {
           <button className="setting-row" onClick={() => setDarkMode(!darkMode)}><span>🌙</span><div><b>Tema oscuro</b><small>{darkMode ? "Activado" : "Desactivado"}</small></div><i>{darkMode ? "●" : "○"}</i></button>
           <button className="setting-row" onClick={() => setShowWeatherWidget(!showWeatherWidget)}><span>🌤️</span><div><b>Widget del clima</b><small>{showWeatherWidget ? "Visible en el inicio" : "Oculto en el inicio"}</small></div><i>{showWeatherWidget ? "●" : "○"}</i></button>
           <div className="settings-extra"><b>Fondo de pantalla</b><div className="wallpaper-choices">{[["aurora","Aurora"],["sunset","Atardecer"],["ocean","Océano"]].map(([id,label]) => <button className={wallpaperStyle === id ? "selected" : ""} key={id} onClick={() => setWallpaperStyle(id)}>{label}</button>)}</div></div>
+          <div className="settings-extra"><b>Custom Key · Teclado virtual</b><small>Escribe con el teclado integrado de AndroidOS Web. No necesitas el teclado físico del PC.</small><div className="wallpaper-choices"><button className={virtualKeyboardEnabled ? "selected" : ""} onClick={() => setVirtualKeyboardEnabled(!virtualKeyboardEnabled)}>{virtualKeyboardEnabled ? "Activado" : "Desactivado"}</button></div><small>Aspecto del teclado</small><div className="wallpaper-choices">{[["midnight","Midnight"],["light","Claro"],["neon","Neón"]].map(([id,label]) => <button className={keyboardTheme === id ? "selected" : ""} key={id} onClick={() => setKeyboardTheme(id)}>{label}</button>)}</div><small>Distribución</small><div className="wallpaper-choices">{[["standard","Estándar"],["compact","Compacto"]].map(([id,label]) => <button className={keyboardLayout === id ? "selected" : ""} key={id} onClick={() => setKeyboardLayout(id)}>{label}</button>)}</div><button className="primary-action" onClick={() => setNotice("Custom Key está listo. Toca un campo de texto para abrir el teclado virtual.")}>Probar Custom Key</button></div>
           <div className="settings-extra"><b>PIN de bloqueo (opcional)</b><small>Configura un PIN de 4 dígitos para la pantalla de bloqueo.</small><div className="pin-config"><input inputMode="numeric" maxLength={4} value={pinDraft} onChange={(event) => setPinDraft(event.target.value.replace(/\D/g, "").slice(0,4))} placeholder="Nuevo PIN"/><button onClick={() => { if (pinDraft.length !== 4) { setNotice("El PIN debe tener 4 dígitos."); return; } setPinCode(pinDraft); setPinDraft(""); setNotice("PIN de bloqueo actualizado."); }}>Guardar</button><button onClick={() => { setPinCode(""); setPinDraft(""); setNotice("PIN desactivado."); }}>Quitar</button></div></div>
         </div>;
       case "messages":
@@ -432,7 +442,7 @@ function App() {
   };
 
   return (
-    <main className={`device-shell ${darkMode ? "dark" : "light"}${embedded ? " embedded" : ""}`}>
+    <main className={`device-shell ${darkMode ? "dark" : "light"}${embedded ? " embedded" : ""}`} onFocusCapture={(event) => { const target=event.target; if(virtualKeyboardEnabled && target instanceof HTMLElement && (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) && target.type!=="range" && !target.readOnly && !target.disabled){ keyboardTarget.current=target; setKeyboardVisible(true); } }} onBlurCapture={(event) => { const next=event.relatedTarget; if(!(next instanceof HTMLElement && next.closest(".virtual-keyboard"))){ window.setTimeout(()=>{if(!keyboardPointer.current && !document.activeElement?.matches("input,textarea"))setKeyboardVisible(false);},100); } }}>
       <div className="device-frame" style={{ filter: `brightness(${0.65 + brightness / 285})` }}>
         <div className={`wallpaper wallpaper-${wallpaperStyle}`}>
           <div className="status-bar"><span onClick={() => setShadeOpen(!shadeOpen)}>{time}</span><span title={"Batería " + batteryLevel + "%"} onClick={() => setShadeOpen(!shadeOpen)}>◈ {wifi ? "ᯤ" : "⌁"} ▰ {batteryLevel}%</span></div>
@@ -487,6 +497,7 @@ function App() {
                 </article>;
               })}</div>}
           </section>}
+          {keyboardVisible && virtualKeyboardEnabled && !locked && <div className={`virtual-keyboard keyboard-${keyboardTheme} keyboard-${keyboardLayout}`} onMouseDown={(event) => { event.preventDefault(); keyboardPointer.current = true; }} onMouseUp={() => { keyboardPointer.current = false; }}><div className="virtual-keyboard-top"><span>Custom Key</span><button onClick={() => { setKeyboardVisible(false); keyboardTarget.current?.blur(); }}>⌄</button></div>{(keyboardLayout === "compact" ? ["1234567890","qwertyuiop","asdfghjkl","⇧zxcvbnm⌫"] : ["1234567890","qwertyuiop","asdfghjkl","⇧zxcvbnm⌫"]).map((row,index)=><div className="virtual-key-row" key={index}>{Array.from(row).map((key,i)=><button key={key+i} onClick={() => { const target=keyboardTarget.current; if(!target) return; const start=target.selectionStart ?? target.value.length; const end=target.selectionEnd ?? start; let next=target.value; let cursor=start; if(key==="⌫"){ if(start===end && start>0){next=next.slice(0,start-1)+next.slice(end);cursor=start-1;}else{next=next.slice(0,start)+next.slice(end);cursor=start;} }else if(key==="⇧"){setKeyboardLayout((v)=>v==="standard"?"compact":"standard");return;}else{next=next.slice(0,start)+key+next.slice(end);cursor=start+key.length;} const setter=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(target),"value")?.set; setter?.call(target,next); target.dispatchEvent(new Event("input",{bubbles:true})); target.setSelectionRange(cursor,cursor); target.focus(); }}>{key}</button>)}</div>)}<div className="virtual-key-row"><button className="keyboard-wide" onClick={()=>{const t=keyboardTarget.current;if(!t)return;const p=t.selectionStart??t.value.length;const setter=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(t),"value")?.set;setter?.call(t,t.value.slice(0,p)+" "+t.value.slice(t.selectionEnd??p));t.dispatchEvent(new Event("input",{bubbles:true}));t.focus();}}>Espacio</button><button onClick={()=>{const t=keyboardTarget.current;if(!t)return;const setter=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(t),"value")?.set;setter?.call(t,t.value+"\\n");t.dispatchEvent(new Event("input",{bubbles:true}));t.focus();}}>↵</button></div></div>}
           <div className="system-nav"><button onClick={() => { minimizeActiveApp(); setRecentsOpen(false); setDrawerOpen(false); setShadeOpen(false); }} aria-label="Inicio">●</button><button onClick={showRecents} aria-label="Aplicaciones recientes" aria-expanded={recentsOpen}>▢</button><button onClick={() => setLocked(!locked)} aria-label="Bloquear dispositivo">‹</button></div>
         </div>
       </div>
