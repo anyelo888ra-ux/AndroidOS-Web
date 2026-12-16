@@ -83,3 +83,23 @@
 .light .virtual-files article,.light .weather-details span{background:#e4ebf3}
 .light .virtual-files article button,.light .clear-number{background:#dce6f0;color:#172435}
 .light .gallery-empty{background:#e4ebf3;color:#526277}
+
+
+/* Personalization and lock-screen controls */
+.wallpaper-sunset{background:radial-gradient(ellipse at 50% 85%,#f4a261 0,transparent 35%),linear-gradient(155deg,#34265f,#a64b68 55%,#f4a261)!important}
+.wallpaper-ocean{background:radial-gradient(ellipse at 20% 25%,#50b6c9 0,transparent 34%),linear-gradient(145deg,#102d50,#176b87 55%,#071c35)!important}
+.settings-extra{display:flex;flex-direction:column;gap:9px;padding:15px 10px;border-bottom:1px solid #ffffff12}
+.settings-extra>b{font-size:12px}
+.settings-extra>small{font-size:10px;color:#9ba8b8}
+.wallpaper-choices{display:flex;gap:8px;flex-wrap:wrap}
+.wallpaper-choices button,.pin-config button{border:1px solid #ffffff24;border-radius:13px;background:#ffffff10;color:inherit;padding:9px 11px;font-size:10px}
+.wallpaper-choices button.selected{background:#b6d7ff;color:#14243a;border-color:transparent}
+.pin-config{display:flex;gap:6px;flex-wrap:wrap}
+.pin-config input,.lock-pin-form input{min-width:0;flex:1;border:1px solid #ffffff25;border-radius:12px;background:#ffffff12;color:inherit;padding:9px;font-size:12px}
+.lock-pin-form{display:flex;flex-direction:column;gap:10px;width:min(230px,80%);margin-top:25px}
+.lock-pin-form button{border:0;border-radius:18px;background:#b6d7ff;color:#14243a;padding:11px;font-weight:700}
+.light .settings-extra{border-color:#17243518}
+.light .settings-extra>small{color:#65758a}
+.light .wallpaper-choices button,.light .pin-config button{background:#e0e9f2;color:#172435;border-color:#17243518}
+.light .wallpaper-choices button.selected{background:#b6d7ff}
+.light .pin-config input,.light .lock-pin-form input{background:#fff;color:#172435;border-color:#17243522}
