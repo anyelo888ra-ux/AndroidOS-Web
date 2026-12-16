@@ -39,3 +39,47 @@
 .light .browser-toolbar>button{background:#e0e9f2;color:#24364b}
 .light .browser-toolbar .address-bar{background:#e0e9f2}
 .light .browser-toolbar .address-bar input{color:#172435}
+
+
+/* Camera, persistent gallery, local files, notes and app store */
+.camera-app{display:flex;flex-direction:column;align-items:center;gap:14px}
+.camera-view{position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;border-radius:18px;background:#05080d;display:grid;place-items:center;color:#c8d4e2;text-align:center;padding:12px}
+.camera-view video{width:100%;height:100%;object-fit:cover}
+.camera-view span{position:absolute;bottom:12px;font-size:11px;background:#0008;padding:6px 10px;border-radius:12px}
+.camera-view p{font-size:12px}
+.camera-shutter{width:72px;height:72px;border-radius:50%;border:6px solid #ffffffb8;background:#f4f7fb;color:#1b2939;font-weight:700;cursor:pointer}
+.camera-shutter:disabled{opacity:.4;cursor:not-allowed}
+.gallery-content{display:flex;flex-direction:column;gap:14px}
+.gallery-heading{display:flex;justify-content:space-between;align-items:center}
+.gallery-heading small,.saved-photo button{font-size:10px;color:#9ba8b8}
+.gallery-empty{padding:28px 16px;text-align:center;color:#aab7c7;background:#ffffff0b;border-radius:16px;font-size:12px;line-height:1.6}
+.saved-photo{position:relative;overflow:hidden;border-radius:12px;min-width:0;background:#101722}
+.saved-photo img{width:100%;height:105px;display:block;object-fit:cover}
+.saved-photo button{width:100%;padding:7px;border:0;background:#172334;color:#fff}
+.file-manager,.notes-app{display:flex;flex-direction:column;gap:11px}
+.file-manager h3,.notes-app h3,.weather-app h3{margin:3px 0;font:700 18px Manrope}
+.file-manager input,.file-manager textarea,.notes-app textarea{width:100%;border:1px solid #ffffff20;border-radius:13px;background:#ffffff0d;color:inherit;padding:12px;font:inherit;font-size:12px;outline:none}
+.file-manager textarea,.notes-app textarea{min-height:110px;resize:vertical}
+.virtual-files{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.virtual-files article{display:flex;align-items:center;gap:7px;padding:11px;border-radius:13px;background:#ffffff0b}
+.virtual-files article div{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.virtual-files article b{font-size:11px;overflow-wrap:anywhere}
+.virtual-files article small,.notes-app>small{font-size:9px;color:#9ba8b8}
+.virtual-files article button{border:0;border-radius:10px;padding:7px 8px;background:#ffffff16;color:inherit;font-size:10px}
+.notes-app textarea{min-height:260px;line-height:1.6}
+.weather-app{text-align:center;padding:20px 8px}
+.weather-big{display:flex;justify-content:center;align-items:center;gap:12px;font-size:38px}
+.weather-big strong{font:500 55px Manrope}
+.weather-app>p,.weather-app>small{color:#9ba8b8;font-size:11px}
+.weather-details{display:grid;gap:9px;margin:25px 0;text-align:left}
+.weather-details span{display:flex;justify-content:space-between;padding:13px;border-radius:12px;background:#ffffff0c;font-size:11px}
+.phone-actions{display:flex;align-items:center;justify-content:center;gap:16px}
+.clear-number{border:1px solid #ffffff22;border-radius:18px;background:#ffffff0c;color:inherit;padding:9px 14px}
+.call-history{display:flex;flex-direction:column;gap:7px;margin-top:18px;text-align:left}
+.call-history b{font-size:12px}
+.call-history small{font-size:10px;color:#9ba8b8;padding:7px 0;border-bottom:1px solid #ffffff12}
+.light .camera-view{background:#e3eaf1}
+.light .file-manager input,.light .file-manager textarea,.light .notes-app textarea{background:#fff;border-color:#17243522;color:#172435}
+.light .virtual-files article,.light .weather-details span{background:#e4ebf3}
+.light .virtual-files article button,.light .clear-number{background:#dce6f0;color:#172435}
+.light .gallery-empty{background:#e4ebf3;color:#526277}
