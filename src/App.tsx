@@ -55,6 +55,7 @@ function App() {
   const [browserUrl, setBrowserUrl] = useState("https://www.bing.com/");
   const [browserHistory, setBrowserHistory] = useState<string[]>(["https://www.bing.com/"]);
   const [browserHistoryIndex, setBrowserHistoryIndex] = useState(0);
+  const [browserReload, setBrowserReload] = useState(0);
   const [notice, setNotice] = useState("AndroidOS Web está listo para explorar.");
 
   useEffect(() => {
@@ -79,7 +80,7 @@ function App() {
   const navigateBrowser = (raw: string) => {
     const value = raw.trim();
     if (!value) return;
-    const url = /^https?:\\/\\//i.test(value)
+    const url = value.startsWith("https://") || value.startsWith("http://")
       ? value
       : value.includes(".") && !value.includes(" ")
         ? "https://" + value
@@ -190,9 +191,9 @@ function App() {
               <input aria-label="Buscar en Bing o escribir una dirección" value={browserQuery} onChange={(e) => setBrowserQuery(e.target.value)} placeholder="Buscar en Bing o escribir una dirección" />
               <button aria-label="Ir" type="submit">➜</button>
             </form>
-            <button aria-label="Recargar" onClick={() => setBrowserUrl((url) => url)}>⟳</button>
+            <button aria-label="Recargar" onClick={() => setBrowserReload((count) => count + 1)}>⟳</button>
           </div>
-          <iframe className="browser-frame" title="Navegador web con Bing" src={browserUrl} referrerPolicy="strict-origin-when-cross-origin" />
+          <iframe key={browserUrl + browserReload} className="browser-frame" title="Navegador web con Bing" src={browserUrl} referrerPolicy="strict-origin-when-cross-origin" />
         </div>;
       case "photos":
         return <div className="photo-grid">{["🌅","🌊","🌲","🏔️","🌆","🌸","🌌","🌻","🏝️"].map((emoji, i) => <div className={"photo-tile tile-" + i} key={i}>{emoji}</div>)}</div>;
