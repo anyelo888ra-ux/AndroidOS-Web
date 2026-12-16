@@ -52,8 +52,8 @@ function App() {
   const [query, setQuery] = useState("");
   const [calc, setCalc] = useState("");
   const [browserQuery, setBrowserQuery] = useState("");
-  const [browserUrl, setBrowserUrl] = useState("https://www.bing.com/");
-  const [browserHistory, setBrowserHistory] = useState<string[]>(["https://www.bing.com/"]);
+  const [browserUrl, setBrowserUrl] = useState("https://www.bing.com/search?q=");
+  const [browserHistory, setBrowserHistory] = useState<string[]>(["https://www.bing.com/search?q="]);
   const [browserHistoryIndex, setBrowserHistoryIndex] = useState(0);
   const [browserReload, setBrowserReload] = useState(0);
   const [notice, setNotice] = useState("AndroidOS Web está listo para explorar.");
@@ -185,7 +185,7 @@ function App() {
           <div className="browser-toolbar">
             <button aria-label="Atrás" onClick={browserBack} disabled={browserHistoryIndex === 0}>‹</button>
             <button aria-label="Adelante" onClick={browserForward} disabled={browserHistoryIndex >= browserHistory.length - 1}>›</button>
-            <button aria-label="Inicio" onClick={() => navigateBrowser("https://www.bing.com/")}>⌂</button>
+            <button aria-label="Inicio" onClick={() => navigateBrowser("https://www.bing.com/search?q=")}>⌂</button>
             <form className="address-bar" onSubmit={(e) => { e.preventDefault(); navigateBrowser(browserQuery); }}>
               <span className="browser-lock">⌕</span>
               <input aria-label="Buscar en Bing o escribir una dirección" value={browserQuery} onChange={(e) => setBrowserQuery(e.target.value)} placeholder="Buscar en Bing o escribir una dirección" />
