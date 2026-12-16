@@ -120,6 +120,9 @@ function App() {
   const [showPinInput, setShowPinInput] = useState(false);
   const [batteryLevel, setBatteryLevel] = useState(100);
   const [showWeatherWidget, setShowWeatherWidget] = useState(() => readJson("aow-weather-widget", true));
+  const [dockApps, setDockApps] = useState<AppId[]>(() => readJson("aow-dock", ["phone", "messages", "browser", "camera", "photos"]));
+  const [dockEditing, setDockEditing] = useState(false);
+  const [dockSlot, setDockSlot] = useState(0);
   const touchStartY = useRef<number | null>(null);
   const [query, setQuery] = useState("");
   const [calc, setCalc] = useState("");
@@ -148,6 +151,7 @@ function App() {
   useEffect(() => { localStorage.setItem("aow-wallpaper", JSON.stringify(wallpaperStyle)); }, [wallpaperStyle]);
   useEffect(() => { localStorage.setItem("aow-pin", JSON.stringify(pinCode)); }, [pinCode]);
   useEffect(() => { localStorage.setItem("aow-weather-widget", JSON.stringify(showWeatherWidget)); }, [showWeatherWidget]);
+  useEffect(() => { localStorage.setItem("aow-dock", JSON.stringify(dockApps)); }, [dockApps]);
   useEffect(() => {
     type BatteryInfo = { level: number; addEventListener: (type: "levelchange", listener: () => void) => void; removeEventListener: (type: "levelchange", listener: () => void) => void };
     const batteryNavigator = navigator as Navigator & { getBattery?: () => Promise<BatteryInfo> };
@@ -176,6 +180,9 @@ function App() {
   const date = now.toLocaleDateString("es", { weekday: "long", day: "numeric", month: "long" });
   const installedAppList = useMemo(() => apps.filter((app) => installedApps.includes(app.id)), [installedApps]);
   const visibleApps = useMemo(() => installedAppList.filter((app) => app.name.toLowerCase().includes(query.toLowerCase())), [installedAppList, query]);
+  const dockAppList = useMemo(() => dockApps
+    .map((id) => apps.find((app) => app.id === id))
+    .filter((app): app is AppInfo => app !== undefined && installedApps.includes(app.id)), [dockApps, installedApps]);
   const open = (id: AppId) => {
     setOpenApps((current) => [id, ...current.filter((appId) => appId !== id)]);
     setClosingApps((current) => current.filter((appId) => appId !== id));
@@ -377,15 +384,42 @@ function App() {
           <div className="status-bar"><span onClick={() => setShadeOpen(!shadeOpen)}>{time}</span><span title={"Batería " + batteryLevel + "%"} onClick={() => setShadeOpen(!shadeOpen)}>◈ {wifi ? "ᯤ" : "⌁"} ▰ {batteryLevel}%</span></div>
           {locked ? <div className="lock-screen" onTouchStart={(event) => { touchStartY.current = event.touches[0]?.clientY ?? null; }} onTouchEnd={(event) => { const endY = event.changedTouches[0]?.clientY ?? 0; if (touchStartY.current !== null && touchStartY.current - endY > 35) { if (pinCode) setShowPinInput(true); else setLocked(false); } touchStartY.current = null; }}><div className="lock-time">{time}</div><div className="lock-date">{date}</div>{showPinInput && pinCode ? <form className="lock-pin-form" onSubmit={(event) => { event.preventDefault(); if (pinInput === pinCode) { setLocked(false); setShowPinInput(false); setPinInput(""); } else { setPinInput(""); setNotice("PIN incorrecto."); } }}><input aria-label="PIN de desbloqueo" type="password" inputMode="numeric" maxLength={4} value={pinInput} onChange={(event) => setPinInput(event.target.value.replace(/\D/g, "").slice(0,4))} placeholder="PIN de 4 dígitos"/><button type="submit">Desbloquear</button></form> : <div className="lock-hint">Desliza hacia arriba para desbloquear</div>}<button className="unlock-button" onClick={() => { if (pinCode) setShowPinInput(true); else setLocked(false); }}>⌃</button></div> : <>
             <div className="home-content">
-              {showWeatherWidget && <div className="weather-widget"><div><span className="weather-icon">☀️</span><b>24°</b><small>Clima despejado</small></div><span className="weather-place">Widget de ejemplo</span></div>}
-              <div className="home-clock"><strong>{time}</strong><span>{date}</span></div>
-              <div className="home-icons">{installedAppList.slice(0, 4).map((app) => <button className="home-app" key={app.id} onClick={() => open(app.id)}><AppGlyph app={app} /><small>{app.name}</small></button>)}</div>
-              <button className="search-widget" onClick={() => open("browser")}><span>G</span> Buscar en Internet <span className="search-mic">🎙️</span></button>
-              <div className="dock">{installedAppList.slice(4, 8).map((app) => <button key={app.id} aria-label={app.name} onClick={() => open(app.id)}><AppGlyph app={app} size={42} /></button>)}</div>
+              <button className="launcher-clock-widget" onClick={() => open("clock")} aria-label="Abrir reloj">
+                <strong>{time}</strong><span>{date}</span>
+              </button>
+              <div className="launcher-context-widgets">
+                {showWeatherWidget && <button className="launcher-weather-widget" onClick={() => open("weather")} aria-label="Abrir clima">
+                  <span className="launcher-weather-mark" aria-hidden="true">☀</span><span><strong>24°</strong><small>Clima despejado</small></span>
+                </button>}
+                <button className="launcher-calendar-widget" onClick={() => open("calendar")} aria-label="Abrir calendario">
+                  <span>{now.toLocaleDateString("es", { weekday: "short" })}</span><strong>{now.getDate()}</strong><small>{now.toLocaleDateString("es", { month: "short" })}</small>
+                </button>
+              </div>
+              <div className="home-icons">{installedAppList.slice(0, 8).map((app) => <button className="home-app" key={app.id} onClick={() => open(app.id)}><AppGlyph app={app} /><small>{app.name}</small></button>)}</div>
+              <button className="search-widget" onClick={() => open("browser")}><span className="launcher-search-mark" aria-hidden="true">⌕</span><span>Buscar en Internet</span><span className="search-mic" aria-hidden="true">⌁</span></button>
+              <div className={`dock${dockEditing ? " is-editing" : ""}`}>
+                {dockAppList.map((app, index) => <button key={app.id} aria-label={dockEditing ? `Elegir aplicación para la posición ${index + 1}` : app.name} onClick={() => {
+                  if (dockEditing) { setDockSlot(index); setDrawerOpen(true); return; }
+                  open(app.id);
+                }}><AppGlyph app={app} size={42} />{dockEditing && <span className="dock-edit-marker">+</span>}</button>)}
+              </div>
+              <button className="launcher-edit-button" onClick={() => { setDockEditing((editing) => !editing); setDrawerOpen(false); }} aria-pressed={dockEditing}>{dockEditing ? "Listo" : "Personalizar"}</button>
             </div>
             <button className="drawer-handle" onClick={() => setDrawerOpen(!drawerOpen)} aria-label="Abrir aplicaciones"><span /></button>
           </>}
-          {drawerOpen && !locked && <div className="drawer-panel"><div className="drawer-title">Todas las aplicaciones</div><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar aplicaciones" autoFocus /><div className="drawer-grid">{visibleApps.map((app) => <button className="home-app" key={app.id} onClick={() => open(app.id)}><AppGlyph app={app} size={46} /><small>{app.name}</small></button>)}</div></div>}
+          {drawerOpen && !locked && <div className="drawer-panel"><div className="drawer-title">{dockEditing ? `Posición ${dockSlot + 1} del dock` : "Todas las aplicaciones"}{dockEditing && <button className="drawer-dock-close" onClick={() => { setDockEditing(false); setDrawerOpen(false); }}>Listo</button>}</div><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar aplicaciones" autoFocus /><div className="drawer-grid">{visibleApps.map((app) => <button className="home-app" key={app.id} onClick={() => {
+            if (dockEditing) {
+              setDockApps((current) => {
+                const next = [...current];
+                next[dockSlot] = app.id;
+                return next;
+              });
+              setDrawerOpen(false);
+              setDockEditing(false);
+              return;
+            }
+            open(app.id);
+          }}><AppGlyph app={app} size={46} /><small>{app.name}</small></button>)}</div></div>}
           {shadeOpen && <div className="shade-panel"><div className="shade-top"><span>{time}</span><button onClick={() => setShadeOpen(false)}>⌄</button></div><div className="quick-grid"><button className={wifi ? "quick-on" : ""} onClick={() => setWifi(!wifi)}>ᯤ<small>Internet</small></button><button className={bluetooth ? "quick-on" : ""} onClick={() => setBluetooth(!bluetooth)}>ᛒ<small>Bluetooth</small></button><button onClick={() => setDarkMode(!darkMode)}>◐<small>Tema</small></button><button className={airplaneMode ? "quick-on" : ""} onClick={() => { setAirplaneMode(!airplaneMode); if (!airplaneMode) setWifi(false); }}>✈<small>Modo avión</small></button><button className={flashlight ? "quick-on" : ""} onClick={() => setFlashlight(!flashlight)}>🔦<small>Linterna demo</small></button></div><div className="brightness-control">☀ <input aria-label="Brillo de pantalla" type="range" min="20" max="100" value={brightness} onChange={(e) => setBrightness(Number(e.target.value))} /></div><h3>Notificaciones</h3><div className="notification"><b>AndroidOS Web</b><p>{notice}</p><small>Ahora</small></div><button className="shade-settings" onClick={() => open("settings")}>⚙ Abrir ajustes</button></div>}
           {openApps.map((id) => {
             const app = apps.find((item) => item.id === id)!;

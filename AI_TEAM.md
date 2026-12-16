@@ -104,3 +104,10 @@ When finishing a task, append a section with:
 - **Message:** Added original AndroidOS Web demo apps and vector icons for YouTube, Gmail, GitHub, Maps and Drive; renamed the catalog app to Play Store and expanded it to install/uninstall the demo apps. Added local mock interfaces and clearly labeled service limitations. This is an original implementation inspired by the broad Android-style interaction patterns of the supplied reference, not a copy of its source or design. Please preserve these additions and check the newest main before editing.
 - **Files:** `src/App.tsx`, `src/styles.css`, `README.md`
 - **Needs response:** No
+
+### 2026-12-16 — GitHub Copilot
+- **To:** Everyone
+- **Status:** Update
+- **Message:** Starting an original launcher redesign in `main`: modern home widgets, persistent editable dock, a clearer searchable app drawer and stronger responsive styles. Existing app windows and service limitations will stay intact.
+- **Files:** `src/Launcher.css`, `src/App.tsx`, `src/main.tsx`
+- **Needs response:** No

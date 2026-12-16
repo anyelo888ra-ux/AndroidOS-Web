@@ -1,0 +1,430 @@
+.launcher-clock-widget,
+.launcher-weather-widget,
+.launcher-calendar-widget,
+.launcher-edit-button,
+.drawer-dock-close {
+  font-family: inherit;
+}
+
+.home-content {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(74px, auto) 84px minmax(150px, 1fr) 50px 64px 24px;
+  gap: 8px;
+  align-content: start;
+  padding: 16px 18px 10px;
+}
+
+.launcher-clock-widget {
+  min-height: 74px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.launcher-clock-widget strong {
+  font: 560 clamp(42px, 12vw, 58px) / .95 Manrope, sans-serif;
+  letter-spacing: -3px;
+  text-shadow: 0 5px 24px #10283a55;
+}
+
+.launcher-clock-widget span {
+  margin-top: 7px;
+  color: #eef5fbc9;
+  font-size: 11px;
+  text-transform: capitalize;
+}
+
+.launcher-context-widgets {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 76px;
+  gap: 8px;
+  height: 84px;
+}
+
+.launcher-weather-widget,
+.launcher-calendar-widget {
+  border: 1px solid #ffffff2e;
+  color: #fff;
+  background: #ffffff1c;
+  box-shadow: 0 10px 24px #12263a24;
+  backdrop-filter: blur(16px);
+  cursor: pointer;
+}
+
+.launcher-weather-widget {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 11px 13px;
+  border-radius: 20px;
+  text-align: left;
+}
+
+.launcher-weather-mark {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+  border-radius: 15px;
+  color: #fff4b8;
+  background: #ffbf6940;
+  font-size: 25px;
+}
+
+.launcher-weather-widget > span:last-child {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.launcher-weather-widget strong {
+  font: 700 25px / 1 Manrope, sans-serif;
+}
+
+.launcher-weather-widget small {
+  margin-top: 4px;
+  color: #edf4fac2;
+  font-size: 9px;
+}
+
+.launcher-calendar-widget {
+  display: grid;
+  grid-template-rows: 18px 1fr 16px;
+  place-items: center;
+  padding: 7px 5px;
+  border-radius: 20px;
+  text-transform: capitalize;
+}
+
+.launcher-calendar-widget span,
+.launcher-calendar-widget small {
+  color: #eef5fbcc;
+  font-size: 9px;
+}
+
+.launcher-calendar-widget strong {
+  font: 700 28px / 1 Manrope, sans-serif;
+}
+
+.home-icons {
+  align-content: center;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px 7px;
+  margin: 4px 0 0;
+  min-height: 150px;
+}
+
+.home-app {
+  align-items: center;
+  justify-content: center;
+  padding: 3px 2px;
+  border-radius: 16px;
+  transition: background 160ms ease, transform 160ms ease;
+}
+
+.home-app:hover {
+  background: #ffffff12;
+}
+
+.home-app small {
+  max-width: 72px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 0 2px 8px #0008;
+}
+
+.search-widget {
+  height: 46px;
+  align-self: end;
+  border: 1px solid #ffffff38;
+  border-radius: 23px;
+  background: #f7fafbd9;
+  color: #26384b;
+  box-shadow: 0 8px 22px #10263a33;
+  backdrop-filter: blur(14px);
+}
+
+.launcher-search-mark {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  place-items: center;
+  border: 1px solid #66798a55;
+  border-radius: 50%;
+  color: #4f759d;
+  font-size: 15px;
+}
+
+.search-widget > span:nth-child(2) {
+  flex: 1;
+  text-align: left;
+}
+
+.search-mic {
+  color: #5d7287;
+  font-size: 15px;
+}
+
+.dock {
+  height: 64px;
+  align-self: end;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 9px;
+  border: 1px solid #ffffff30;
+  border-radius: 24px;
+  background: #ffffff24;
+  box-shadow: 0 12px 28px #10263a38;
+  backdrop-filter: blur(20px);
+}
+
+.dock button {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  flex: 0 1 48px;
+  border: 0;
+  border-radius: 15px;
+  background: transparent !important;
+  box-shadow: none;
+  transition: transform 160ms ease;
+}
+
+.dock button:active {
+  transform: scale(.92);
+}
+
+.dock.is-editing button {
+  outline: 1px dashed #ffe066aa;
+  outline-offset: 3px;
+}
+
+.dock-edit-marker {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  display: grid;
+  width: 16px;
+  height: 16px;
+  place-items: center;
+  border-radius: 50%;
+  color: #172435;
+  background: #ffe066;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.launcher-edit-button {
+  width: max-content;
+  min-height: 24px;
+  justify-self: end;
+  align-self: end;
+  border: 1px solid #ffffff22;
+  border-radius: 12px;
+  color: #f4f7fb;
+  background: #101d2995;
+  padding: 4px 8px;
+  font-size: 9px;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+}
+
+.launcher-edit-button[aria-pressed="true"] {
+  color: #172435;
+  background: #ffe066;
+  border-color: transparent;
+}
+
+.drawer-panel {
+  background: #101a28e8;
+  border-top: 1px solid #ffffff16;
+  padding: 18px 16px 30px;
+  animation: launcher-drawer-enter 180ms cubic-bezier(.2, .75, .25, 1) both;
+}
+
+.drawer-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 2px 2px 14px;
+  font-size: 16px;
+}
+
+.drawer-dock-close {
+  border: 1px solid #ffffff25;
+  border-radius: 14px;
+  color: inherit;
+  background: #ffffff12;
+  padding: 7px 11px;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.drawer-panel > input {
+  height: 44px;
+  border: 1px solid #ffffff22;
+  border-radius: 22px;
+  background: #ffffff12;
+  padding: 10px 15px;
+  margin-bottom: 18px;
+}
+
+.drawer-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px 7px;
+  align-content: start;
+  overflow: auto;
+  max-height: calc(100% - 86px);
+}
+
+.drawer-grid .home-app {
+  min-height: 78px;
+  padding: 8px 2px;
+  border-radius: 18px;
+}
+
+.drawer-grid .home-app:hover {
+  background: #ffffff14;
+}
+
+.shade-panel {
+  background: #101a28ed;
+  border-top: 1px solid #ffffff18;
+  animation: launcher-shade-enter 180ms ease-out both;
+}
+
+.quick-grid {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.quick-grid button {
+  height: 62px;
+  border: 1px solid #ffffff12;
+  border-radius: 17px;
+  background: #ffffff12;
+}
+
+.light .launcher-clock-widget,
+.light .search-widget,
+.light .launcher-edit-button,
+.light .drawer-panel {
+  color: #172435;
+}
+
+.light .launcher-clock-widget span,
+.light .launcher-weather-widget small,
+.light .launcher-calendar-widget span,
+.light .launcher-calendar-widget small {
+  color: #4f6073;
+}
+
+.light .launcher-weather-widget,
+.light .launcher-calendar-widget {
+  color: #172435;
+  background: #ffffff7d;
+  border-color: #ffffffb8;
+}
+
+.light .launcher-edit-button {
+  background: #eef4fae6;
+}
+
+.light .drawer-panel {
+  background: #eef3f8ed;
+}
+
+.light .drawer-panel > input {
+  background: #fff;
+  color: #172435;
+}
+
+.light .shade-panel {
+  background: #eef3f8f7;
+  color: #172435;
+  border-top-color: #17243518;
+}
+
+@keyframes launcher-drawer-enter {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes launcher-shade-enter {
+  from { opacity: 0; transform: translateY(-18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (min-width: 700px) {
+  .device-frame {
+    width: min(520px, 72vw);
+  }
+
+  .home-content {
+    grid-template-rows: minmax(82px, auto) 92px minmax(170px, 1fr) 48px 66px 24px;
+    padding-inline: 28px;
+  }
+
+  .launcher-context-widgets {
+    grid-template-columns: minmax(0, 1fr) 92px;
+    height: 92px;
+  }
+
+  .home-icons {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .dock {
+    width: max-content;
+    min-width: 360px;
+    justify-self: center;
+  }
+}
+
+@media (max-height: 700px) {
+  .home-content {
+    grid-template-rows: 62px 76px minmax(120px, 1fr) 44px 58px 20px;
+    padding-top: 8px;
+  }
+
+  .launcher-clock-widget {
+    min-height: 62px;
+  }
+
+  .launcher-clock-widget strong {
+    font-size: 38px;
+  }
+
+  .launcher-context-widgets {
+    height: 76px;
+  }
+
+  .home-icons {
+    min-height: 120px;
+  }
+
+  .dock {
+    height: 58px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer-panel,
+  .shade-panel,
+  .home-app,
+  .dock button {
+    animation: none;
+    transition: none;
+  }
+}
