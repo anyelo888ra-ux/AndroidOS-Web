@@ -1,10 +1,24 @@
 import { useEffect, useMemo, useState } from "react";
+import type { ReactNode } from "react";
 
 type AppId = "settings" | "messages" | "phone" | "browser" | "photos" | "files" | "store" | "calendar" | "clock" | "calculator";
 type AppInfo = { id: AppId; name: string; icon: string; color: string; description: string };
 
 function AppGlyph({ app, size = 48 }: { app: AppInfo; size?: number }) {
-  return <svg width={size} height={size} viewBox="0 0 48 48" role="img" aria-label={app.name} className="app-glyph"><rect x="1" y="1" width="46" height="46" rx="14" fill={app.color} /><text x="24" y="31" textAnchor="middle" fontSize="23" fontFamily="system-ui, sans-serif">{app.icon}</text></svg>;
+  const common = { fill: "none", stroke: "#fff", strokeWidth: 2.4, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  const artwork: Record<AppId, ReactNode> = {
+    browser: <><circle cx="24" cy="24" r="14" {...common} /><path d="M10 24h28M24 10c5 5 7 9 7 14s-2 9-7 14c-5-5-7-9-7-14s2-9 7-14Z" {...common} /></>,
+    messages: <><path d="M11 13.5A5.5 5.5 0 0 1 16.5 8h15a5.5 5.5 0 0 1 5.5 5.5v13a5.5 5.5 0 0 1-5.5 5.5H21l-9 6v-8.5a5.5 5.5 0 0 1-1-3.2Z" {...common} /><path d="M17 19h14M17 25h10" {...common} /></>,
+    phone: <path d="M16 9 11 12c-1.5 1 1 8 7 14s13 8 14 6l3-5-8-5-3 3c-3-1-6-4-7-7l3-3Z" {...common} />,
+    photos: <><rect x="8" y="9" width="32" height="30" rx="5" {...common} /><circle cx="29" cy="19" r="3" {...common} /><path d="m11 33 9-9 6 6 4-4 7 8" {...common} /></>,
+    settings: <><circle cx="24" cy="24" r="7" {...common} /><path d="M20 6h8l1.2 4.5 3.5 2 4.3-1.3 4 7-3.3 3.2v4.2l3.3 3.2-4 7-4.3-1.3-3.5 2L28 42h-8l-1.2-4.5-3.5-2L11 36.8l-4-7 3.3-3.2v-4.2L7 19.2l4-7 4.3 1.3 3.5-2Z" {...common} /></>,
+    files: <path d="M7 14a4 4 0 0 1 4-4h10l4 5h12a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H11a4 4 0 0 1-4-4Z" {...common} />,
+    store: <><path d="M9 20h30l-2 19H11Z" {...common} /><path d="m13 20 3-10h16l3 10M19 20v-3a5 5 0 0 1 10 0v3" {...common} /></>,
+    calendar: <><rect x="8" y="11" width="32" height="29" rx="4" {...common} /><path d="M8 19h32M17 7v8M31 7v8M16 26h5M27 26h5M16 33h5" {...common} /></>,
+    clock: <><circle cx="24" cy="24" r="16" {...common} /><path d="M24 14v11l8 5" {...common} /></>,
+    calculator: <><rect x="10" y="7" width="28" height="34" rx="4" {...common} /><path d="M16 14h16v7H16zM17 28h2M25 28h2M33 28h.1M17 35h2M25 35h2M33 35h.1" {...common} /></>,
+  };
+  return <svg width={size} height={size} viewBox="0 0 48 48" role="img" aria-label={app.name} className="app-glyph"><rect x="1" y="1" width="46" height="46" rx="14" fill={app.color} /><g>{artwork[app.id]}</g></svg>;
 }
 
 const apps: AppInfo[] = [
@@ -38,6 +52,9 @@ function App() {
   const [query, setQuery] = useState("");
   const [calc, setCalc] = useState("");
   const [browserQuery, setBrowserQuery] = useState("");
+  const [browserUrl, setBrowserUrl] = useState("https://www.bing.com/");
+  const [browserHistory, setBrowserHistory] = useState<string[]>(["https://www.bing.com/"]);
+  const [browserHistoryIndex, setBrowserHistoryIndex] = useState(0);
   const [notice, setNotice] = useState("AndroidOS Web está listo para explorar.");
 
   useEffect(() => {
@@ -57,6 +74,36 @@ function App() {
     setRecentsOpen(false);
     setDrawerOpen(false);
     setShadeOpen(false);
+  };
+
+  const navigateBrowser = (raw: string) => {
+    const value = raw.trim();
+    if (!value) return;
+    const url = /^https?:\\/\\//i.test(value)
+      ? value
+      : value.includes(".") && !value.includes(" ")
+        ? "https://" + value
+        : "https://www.bing.com/search?q=" + encodeURIComponent(value);
+    setBrowserUrl(url);
+    setBrowserHistory((current) => [...current.slice(0, browserHistoryIndex + 1), url]);
+    setBrowserHistoryIndex((current) => current + 1);
+    setBrowserQuery(url);
+  };
+  const browserBack = () => {
+    if (browserHistoryIndex > 0) {
+      const next = browserHistoryIndex - 1;
+      setBrowserHistoryIndex(next);
+      setBrowserUrl(browserHistory[next]);
+      setBrowserQuery(browserHistory[next]);
+    }
+  };
+  const browserForward = () => {
+    if (browserHistoryIndex < browserHistory.length - 1) {
+      const next = browserHistoryIndex + 1;
+      setBrowserHistoryIndex(next);
+      setBrowserUrl(browserHistory[next]);
+      setBrowserQuery(browserHistory[next]);
+    }
   };
 
   const minimizeActiveApp = () => {
@@ -133,9 +180,19 @@ function App() {
       case "phone":
         return <div className="dialer"><div className="dial-display">••• ••• ••••</div><div className="dial-grid">{["1","2","3","4","5","6","7","8","9","*","0","#"].map((n) => <button key={n} onClick={() => setNotice("Marcador: " + n)}>{n}</button>)}</div><button className="call-button" onClick={() => setNotice("Las llamadas reales no están disponibles en esta simulación.")}>📞</button><small className="muted">Marcador visual · No realiza llamadas</small></div>;
       case "browser":
-        return <div className="browser-demo">
-          <div className="address-bar"><span className="browser-lock">⌕</span><input aria-label="Buscar en Bing" value={browserQuery} onChange={(e) => setBrowserQuery(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && browserQuery.trim()) window.open("https://www.bing.com/search?q=" + encodeURIComponent(browserQuery.trim()), "_blank", "noopener,noreferrer"); }} placeholder="Buscar en la web o escribir una dirección" /><button aria-label="Buscar" onClick={() => { if (browserQuery.trim()) window.open("https://www.bing.com/search?q=" + encodeURIComponent(browserQuery.trim()), "_blank", "noopener,noreferrer"); }}>➜</button></div>
-          <div className="browser-center bing-home"><div className="bing-mark">b<span>i</span>ng</div><h2>¿Qué quieres buscar?</h2><form className="bing-search" onSubmit={(e) => { e.preventDefault(); if (browserQuery.trim()) window.open("https://www.bing.com/search?q=" + encodeURIComponent(browserQuery.trim()), "_blank", "noopener,noreferrer"); }}><input aria-label="Buscar con Bing" value={browserQuery} onChange={(e) => setBrowserQuery(e.target.value)} placeholder="Buscar en Bing" /><button type="submit">⌕</button></form><p>Las búsquedas se abrirán en Bing en una pestaña nueva.</p></div>
+        return <div className="browser-demo browser-full">
+          <div className="browser-toolbar">
+            <button aria-label="Atrás" onClick={browserBack} disabled={browserHistoryIndex === 0}>‹</button>
+            <button aria-label="Adelante" onClick={browserForward} disabled={browserHistoryIndex >= browserHistory.length - 1}>›</button>
+            <button aria-label="Inicio" onClick={() => navigateBrowser("https://www.bing.com/")}>⌂</button>
+            <form className="address-bar" onSubmit={(e) => { e.preventDefault(); navigateBrowser(browserQuery); }}>
+              <span className="browser-lock">⌕</span>
+              <input aria-label="Buscar en Bing o escribir una dirección" value={browserQuery} onChange={(e) => setBrowserQuery(e.target.value)} placeholder="Buscar en Bing o escribir una dirección" />
+              <button aria-label="Ir" type="submit">➜</button>
+            </form>
+            <button aria-label="Recargar" onClick={() => setBrowserUrl((url) => url)}>⟳</button>
+          </div>
+          <iframe className="browser-frame" title="Navegador web con Bing" src={browserUrl} referrerPolicy="strict-origin-when-cross-origin" />
         </div>;
       case "photos":
         return <div className="photo-grid">{["🌅","🌊","🌲","🏔️","🌆","🌸","🌌","🌻","🏝️"].map((emoji, i) => <div className={"photo-tile tile-" + i} key={i}>{emoji}</div>)}</div>;
