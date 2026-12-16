@@ -94,6 +94,14 @@ function App() {
   const [newFileContent, setNewFileContent] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
   const [callHistory, setCallHistory] = useState<string[]>(() => readJson("aow-call-history", []));
+  const [airplaneMode, setAirplaneMode] = useState(() => readJson("aow-airplane", false));
+  const [flashlight, setFlashlight] = useState(false);
+  const [wallpaperStyle, setWallpaperStyle] = useState(() => readJson("aow-wallpaper", "aurora"));
+  const [pinCode, setPinCode] = useState(() => readJson("aow-pin", ""));
+  const [pinDraft, setPinDraft] = useState("");
+  const [pinInput, setPinInput] = useState("");
+  const [showPinInput, setShowPinInput] = useState(false);
+  const touchStartY = useRef<number | null>(null);
   const [query, setQuery] = useState("");
   const [calc, setCalc] = useState("");
   const [browserQuery, setBrowserQuery] = useState("");
@@ -115,6 +123,9 @@ function App() {
   useEffect(() => { localStorage.setItem("aow-note-text", JSON.stringify(noteText)); }, [noteText]);
   useEffect(() => { localStorage.setItem("aow-files", JSON.stringify(files)); }, [files]);
   useEffect(() => { localStorage.setItem("aow-call-history", JSON.stringify(callHistory)); }, [callHistory]);
+  useEffect(() => { localStorage.setItem("aow-airplane", JSON.stringify(airplaneMode)); }, [airplaneMode]);
+  useEffect(() => { localStorage.setItem("aow-wallpaper", JSON.stringify(wallpaperStyle)); }, [wallpaperStyle]);
+  useEffect(() => { localStorage.setItem("aow-pin", JSON.stringify(pinCode)); }, [pinCode]);
   useEffect(() => { readStoredPhotos().then(setPhotos).catch(() => setNotice("No se pudo abrir el almacenamiento de Fotos.")); }, []);
   useEffect(() => {
     if (activeApp !== "camera") { cameraStreamRef.current?.getTracks().forEach((track) => track.stop()); cameraStreamRef.current = null; setCameraReady(false); return; }
@@ -240,6 +251,8 @@ function App() {
           ].map(([icon, title, subtitle]) => <button className="setting-row" key={title} onClick={() => setNotice(title + " — panel de demostración") }><span>{icon}</span><div><b>{title}</b><small>{subtitle}</small></div><i>›</i></button>)}
           <div className="setting-row"><span>☀️</span><div><b>Brillo</b><small>{brightness}%</small><input aria-label="Brillo" type="range" min="20" max="100" value={brightness} onChange={(e) => setBrightness(Number(e.target.value))} /></div></div>
           <button className="setting-row" onClick={() => setDarkMode(!darkMode)}><span>🌙</span><div><b>Tema oscuro</b><small>{darkMode ? "Activado" : "Desactivado"}</small></div><i>{darkMode ? "●" : "○"}</i></button>
+          <div className="settings-extra"><b>Fondo de pantalla</b><div className="wallpaper-choices">{[["aurora","Aurora"],["sunset","Atardecer"],["ocean","Océano"]].map(([id,label]) => <button className={wallpaperStyle === id ? "selected" : ""} key={id} onClick={() => setWallpaperStyle(id)}>{label}</button>)}</div></div>
+          <div className="settings-extra"><b>PIN de bloqueo (opcional)</b><small>Configura un PIN de 4 dígitos para la pantalla de bloqueo.</small><div className="pin-config"><input inputMode="numeric" maxLength={4} value={pinDraft} onChange={(event) => setPinDraft(event.target.value.replace(/\\D/g, "").slice(0,4))} placeholder="Nuevo PIN"/><button onClick={() => { if (pinDraft.length !== 4) { setNotice("El PIN debe tener 4 dígitos."); return; } setPinCode(pinDraft); setPinDraft(""); setNotice("PIN de bloqueo actualizado."); }}>Guardar</button><button onClick={() => { setPinCode(""); setPinDraft(""); setNotice("PIN desactivado."); }}>Quitar</button></div></div>
         </div>;
       case "messages":
         return <div className="conversation-list">
@@ -287,11 +300,11 @@ function App() {
   return (
     <main className={darkMode ? "device-shell dark" : "device-shell light"}>
       <div className="device-frame" style={{ filter: `brightness(${0.65 + brightness / 285})` }}>
-        <div className="wallpaper">
+        <div className={`wallpaper wallpaper-${wallpaperStyle}`}>
           <div className="status-bar"><span onClick={() => setShadeOpen(!shadeOpen)}>{time}</span><span onClick={() => setShadeOpen(!shadeOpen)}>◈ ᯤ ▰</span></div>
-          {locked ? <div className="lock-screen"><div className="lock-time">{time}</div><div className="lock-date">{date}</div><div className="lock-hint">Desliza o pulsa para desbloquear</div><button className="unlock-button" onClick={() => setLocked(false)}>⌃</button></div> : <>
+          {locked ? <div className="lock-screen" onTouchStart={(event) => { touchStartY.current = event.touches[0]?.clientY ?? null; }} onTouchEnd={(event) => { const endY = event.changedTouches[0]?.clientY ?? 0; if (touchStartY.current !== null && touchStartY.current - endY > 35) setShowPinInput(true); touchStartY.current = null; }}><div className="lock-time">{time}</div><div className="lock-date">{date}</div>{showPinInput && pinCode ? <form className="lock-pin-form" onSubmit={(event) => { event.preventDefault(); if (pinInput === pinCode) { setLocked(false); setShowPinInput(false); setPinInput(""); } else { setPinInput(""); setNotice("PIN incorrecto."); } }}><input aria-label="PIN de desbloqueo" type="password" inputMode="numeric" maxLength={4} value={pinInput} onChange={(event) => setPinInput(event.target.value.replace(/\\D/g, "").slice(0,4))} placeholder="PIN de 4 dígitos"/><button type="submit">Desbloquear</button></form> : <div className="lock-hint">Desliza hacia arriba para desbloquear</div>}<button className="unlock-button" onClick={() => { if (pinCode) setShowPinInput(true); else setLocked(false); }}>⌃</button></div> : <>
             <div className="home-content">
-              <div className="weather-widget"><div><span className="weather-icon">☀️</span><b>24°</b><small>Clima despejado</small></div><span className="weather-place">Tu ubicación</span></div>
+              <div className="weather-widget"><div><span className="weather-icon">☀️</span><b>24°</b><small>Clima despejado</small></div><span className="weather-place">Widget de ejemplo</span></div>
               <div className="home-clock"><strong>{time}</strong><span>{date}</span></div>
               <div className="home-icons">{installedAppList.slice(0, 4).map((app) => <button className="home-app" key={app.id} onClick={() => open(app.id)}><AppGlyph app={app} /><small>{app.name}</small></button>)}</div>
               <button className="search-widget" onClick={() => open("browser")}><span>G</span> Buscar en Internet <span className="search-mic">🎙️</span></button>
@@ -300,7 +313,7 @@ function App() {
             <button className="drawer-handle" onClick={() => setDrawerOpen(!drawerOpen)} aria-label="Abrir aplicaciones"><span /></button>
           </>}
           {drawerOpen && !locked && <div className="drawer-panel"><div className="drawer-title">Todas las aplicaciones</div><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar aplicaciones" autoFocus /><div className="drawer-grid">{visibleApps.map((app) => <button className="home-app" key={app.id} onClick={() => open(app.id)}><AppGlyph app={app} size={46} /><small>{app.name}</small></button>)}</div></div>}
-          {shadeOpen && <div className="shade-panel"><div className="shade-top"><span>{time}</span><button onClick={() => setShadeOpen(false)}>⌄</button></div><div className="quick-grid"><button className={wifi ? "quick-on" : ""} onClick={() => setWifi(!wifi)}>ᯤ<small>Internet</small></button><button className={bluetooth ? "quick-on" : ""} onClick={() => setBluetooth(!bluetooth)}>ᛒ<small>Bluetooth</small></button><button onClick={() => setDarkMode(!darkMode)}>◐<small>Tema</small></button><button onClick={() => setNotice("Modo avión: demostración")}>✈<small>Avión</small></button></div><div className="brightness-control">☀ <input aria-label="Brillo de pantalla" type="range" min="20" max="100" value={brightness} onChange={(e) => setBrightness(Number(e.target.value))} /></div><h3>Notificaciones</h3><div className="notification"><b>AndroidOS Web</b><p>{notice}</p><small>Ahora</small></div><button className="shade-settings" onClick={() => open("settings")}>⚙ Abrir ajustes</button></div>}
+          {shadeOpen && <div className="shade-panel"><div className="shade-top"><span>{time}</span><button onClick={() => setShadeOpen(false)}>⌄</button></div><div className="quick-grid"><button className={wifi ? "quick-on" : ""} onClick={() => setWifi(!wifi)}>ᯤ<small>Internet</small></button><button className={bluetooth ? "quick-on" : ""} onClick={() => setBluetooth(!bluetooth)}>ᛒ<small>Bluetooth</small></button><button onClick={() => setDarkMode(!darkMode)}>◐<small>Tema</small></button><button className={airplaneMode ? "quick-on" : ""} onClick={() => { setAirplaneMode(!airplaneMode); if (!airplaneMode) setWifi(false); }}>✈<small>Modo avión</small></button><button className={flashlight ? "quick-on" : ""} onClick={() => setFlashlight(!flashlight)}>🔦<small>Linterna demo</small></button></div><div className="brightness-control">☀ <input aria-label="Brillo de pantalla" type="range" min="20" max="100" value={brightness} onChange={(e) => setBrightness(Number(e.target.value))} /></div><h3>Notificaciones</h3><div className="notification"><b>AndroidOS Web</b><p>{notice}</p><small>Ahora</small></div><button className="shade-settings" onClick={() => open("settings")}>⚙ Abrir ajustes</button></div>}
           {openApps.map((id) => {
             const app = apps.find((item) => item.id === id)!;
             const isActive = activeApp === id;
