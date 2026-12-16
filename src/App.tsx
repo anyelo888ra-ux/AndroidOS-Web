@@ -3,6 +3,10 @@ import { useEffect, useMemo, useState } from "react";
 type AppId = "settings" | "messages" | "phone" | "browser" | "photos" | "files" | "store" | "calendar" | "clock" | "calculator";
 type AppInfo = { id: AppId; name: string; icon: string; color: string; description: string };
 
+function AppGlyph({ app, size = 48 }: { app: AppInfo; size?: number }) {
+  return <svg width={size} height={size} viewBox="0 0 48 48" role="img" aria-label={app.name} className="app-glyph"><rect x="1" y="1" width="46" height="46" rx="14" fill={app.color} /><text x="24" y="31" textAnchor="middle" fontSize="23" fontFamily="system-ui, sans-serif">{app.icon}</text></svg>;
+}
+
 const apps: AppInfo[] = [
   { id: "browser", name: "Internet", icon: "🌐", color: "#4388e8", description: "Explora la web" },
   { id: "messages", name: "Mensajes", icon: "💬", color: "#36a878", description: "Conversaciones de ejemplo" },
@@ -28,6 +32,7 @@ function App() {
   const [brightness, setBrightness] = useState(82);
   const [query, setQuery] = useState("");
   const [calc, setCalc] = useState("");
+  const [browserQuery, setBrowserQuery] = useState("");
   const [notice, setNotice] = useState("AndroidOS Web está listo para explorar.");
 
   useEffect(() => {
@@ -80,7 +85,10 @@ function App() {
       case "phone":
         return <div className="dialer"><div className="dial-display">••• ••• ••••</div><div className="dial-grid">{["1","2","3","4","5","6","7","8","9","*","0","#"].map((n) => <button key={n} onClick={() => setNotice("Marcador: " + n)}>{n}</button>)}</div><button className="call-button" onClick={() => setNotice("Las llamadas reales no están disponibles en esta simulación.")}>📞</button><small className="muted">Marcador visual · No realiza llamadas</small></div>;
       case "browser":
-        return <div className="browser-demo"><div className="address-bar">🔒 <input aria-label="Dirección web" defaultValue="https://www.example.com" /></div><div className="browser-center"><div className="browser-globe">🌐</div><h2>Explora con Internet</h2><p>Esta es una vista de navegador de demostración.</p><button className="primary-action" onClick={() => setNotice("La navegación externa se añadirá en una versión posterior.")}>Abrir página de ejemplo</button></div></div>;
+        return <div className="browser-demo">
+          <div className="address-bar"><span className="browser-lock">⌕</span><input aria-label="Buscar en Bing" value={browserQuery} onChange={(e) => setBrowserQuery(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && browserQuery.trim()) window.open("https://www.bing.com/search?q=" + encodeURIComponent(browserQuery.trim()), "_blank", "noopener,noreferrer"); }} placeholder="Buscar en la web o escribir una dirección" /><button aria-label="Buscar" onClick={() => { if (browserQuery.trim()) window.open("https://www.bing.com/search?q=" + encodeURIComponent(browserQuery.trim()), "_blank", "noopener,noreferrer"); }}>➜</button></div>
+          <div className="browser-center bing-home"><div className="bing-mark">b<span>i</span>ng</div><h2>¿Qué quieres buscar?</h2><form className="bing-search" onSubmit={(e) => { e.preventDefault(); if (browserQuery.trim()) window.open("https://www.bing.com/search?q=" + encodeURIComponent(browserQuery.trim()), "_blank", "noopener,noreferrer"); }}><input aria-label="Buscar con Bing" value={browserQuery} onChange={(e) => setBrowserQuery(e.target.value)} placeholder="Buscar en Bing" /><button type="submit">⌕</button></form><p>Las búsquedas se abrirán en Bing en una pestaña nueva.</p></div>
+        </div>;
       case "photos":
         return <div className="photo-grid">{["🌅","🌊","🌲","🏔️","🌆","🌸","🌌","🌻","🏝️"].map((emoji, i) => <div className={"photo-tile tile-" + i} key={i}>{emoji}</div>)}</div>;
       case "files":
@@ -105,9 +113,9 @@ function App() {
             <div className="home-content">
               <div className="weather-widget"><div><span className="weather-icon">☀️</span><b>24°</b><small>Clima despejado</small></div><span className="weather-place">Tu ubicación</span></div>
               <div className="home-clock"><strong>{time}</strong><span>{date}</span></div>
-              <div className="home-icons">{apps.slice(0, 4).map((app) => <button className="home-app" key={app.id} onClick={() => open(app.id)}><span style={{ background: app.color }}>{app.icon}</span><small>{app.name}</small></button>)}</div>
+              <div className="home-icons">{apps.slice(0, 4).map((app) => <button className="home-app" key={app.id} onClick={() => open(app.id)}><AppGlyph app={app} /><small>{app.name}</small></button>)}</div>
               <button className="search-widget" onClick={() => open("browser")}><span>G</span> Buscar en Internet <span className="search-mic">🎙️</span></button>
-              <div className="dock">{apps.slice(4, 8).map((app) => <button key={app.id} aria-label={app.name} onClick={() => open(app.id)} style={{ background: app.color }}>{app.icon}</button>)}</div>
+              <div className="dock">{apps.slice(4, 8).map((app) => <button key={app.id} aria-label={app.name} onClick={() => open(app.id)}><AppGlyph app={app} size={42} /></button>)}</div>
             </div>
             <button className="drawer-handle" onClick={() => setDrawerOpen(!drawerOpen)} aria-label="Abrir aplicaciones"><span /></button>
           </>}
