@@ -19,6 +19,11 @@ const apps: AppInfo[] = [
 function App() {
   const [now, setNow] = useState(new Date());
   const [activeApp, setActiveApp] = useState<AppId | null>(null);
+  const [openApps, setOpenApps] = useState<AppId[]>([]);
+  const [recentsOpen, setRecentsOpen] = useState(false);
+  const [minimizingApp, setMinimizingApp] = useState<AppId | null>(null);
+  const [closingApps, setClosingApps] = useState<AppId[]>([]);
+  const [closingVisibleApp, setClosingVisibleApp] = useState<AppId | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [shadeOpen, setShadeOpen] = useState(false);
   const [locked, setLocked] = useState(false);
@@ -38,21 +43,64 @@ function App() {
   const time = now.toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit" });
   const date = now.toLocaleDateString("es", { weekday: "long", day: "numeric", month: "long" });
   const visibleApps = useMemo(() => apps.filter((app) => app.name.toLowerCase().includes(query.toLowerCase())), [query]);
-  const open = (id: AppId) => { setActiveApp(id); setDrawerOpen(false); setShadeOpen(false); };
+  const open = (id: AppId) => {
+    setOpenApps((current) => [id, ...current.filter((appId) => appId !== id)]);
+    setClosingApps((current) => current.filter((appId) => appId !== id));
+    setActiveApp(id);
+    setMinimizingApp(activeApp !== id ? activeApp : null);
+    setClosingVisibleApp(null);
+    setRecentsOpen(false);
+    setDrawerOpen(false);
+    setShadeOpen(false);
+  };
 
-  const renderApp = () => {
-    if (!activeApp) return null;
-    const app = apps.find((item) => item.id === activeApp)!;
-    return (
-      <section className="app-window" aria-label={app.name}>
-        <header className="app-header">
-          <button className="back-button" onClick={() => setActiveApp(null)} aria-label="Volver">‹</button>
-          <div><strong>{app.name}</strong><small>{app.description}</small></div>
-          <button className="icon-button" onClick={() => setActiveApp(null)} aria-label="Cerrar aplicación">✕</button>
-        </header>
-        <div className="app-content">{renderAppContent(activeApp)}</div>
-      </section>
-    );
+  const minimizeActiveApp = () => {
+    if (activeApp) setMinimizingApp(activeApp);
+    setActiveApp(null);
+  };
+
+  const showRecents = () => {
+    if (recentsOpen) {
+      setRecentsOpen(false);
+      return;
+    }
+    if (activeApp) setMinimizingApp(activeApp);
+    setActiveApp(null);
+    setDrawerOpen(false);
+    setShadeOpen(false);
+    setRecentsOpen(true);
+  };
+
+  const removeClosedApp = (id: AppId) => {
+    setOpenApps((current) => current.filter((appId) => appId !== id));
+    setClosingApps((current) => current.filter((appId) => appId !== id));
+    setMinimizingApp((current) => current === id ? null : current);
+    setClosingVisibleApp((current) => current === id ? null : current);
+    setActiveApp((current) => current === id ? null : current);
+  };
+
+  const closeApp = (id: AppId) => {
+    if (!openApps.includes(id) || closingApps.includes(id)) return;
+    setClosingApps((current) => [...current, id]);
+    if (activeApp === id) {
+      setClosingVisibleApp(id);
+      setActiveApp(null);
+    }
+  };
+
+  const closeAllApps = () => {
+    if (openApps.length === 0) return;
+    setClosingApps(openApps);
+    setClosingVisibleApp(activeApp);
+    setActiveApp(null);
+  };
+
+  const handleAppAnimationEnd = (id: AppId, animationName: string) => {
+    if (animationName === "app-minimize") {
+      setMinimizingApp((current) => current === id ? null : current);
+    } else if (animationName === "app-close") {
+      removeClosedApp(id);
+    }
   };
 
   const renderAppContent = (id: AppId) => {
@@ -113,8 +161,44 @@ function App() {
           </>}
           {drawerOpen && !locked && <div className="drawer-panel"><div className="drawer-title">Todas las aplicaciones</div><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar aplicaciones" autoFocus /><div className="drawer-grid">{visibleApps.map((app) => <button className="home-app" key={app.id} onClick={() => open(app.id)}><span style={{ background: app.color }}>{app.icon}</span><small>{app.name}</small></button>)}</div></div>}
           {shadeOpen && <div className="shade-panel"><div className="shade-top"><span>{time}</span><button onClick={() => setShadeOpen(false)}>⌄</button></div><div className="quick-grid"><button className={wifi ? "quick-on" : ""} onClick={() => setWifi(!wifi)}>ᯤ<small>Internet</small></button><button className={bluetooth ? "quick-on" : ""} onClick={() => setBluetooth(!bluetooth)}>ᛒ<small>Bluetooth</small></button><button onClick={() => setDarkMode(!darkMode)}>◐<small>Tema</small></button><button onClick={() => setNotice("Modo avión: demostración")}>✈<small>Avión</small></button></div><div className="brightness-control">☀ <input aria-label="Brillo de pantalla" type="range" min="20" max="100" value={brightness} onChange={(e) => setBrightness(Number(e.target.value))} /></div><h3>Notificaciones</h3><div className="notification"><b>AndroidOS Web</b><p>{notice}</p><small>Ahora</small></div><button className="shade-settings" onClick={() => open("settings")}>⚙ Abrir ajustes</button></div>}
-          {renderApp()}
-          <div className="system-nav"><button onClick={() => { setActiveApp(null); setDrawerOpen(false); setShadeOpen(false); }}>●</button><button onClick={() => setActiveApp(null)}>▢</button><button onClick={() => setLocked(!locked)} aria-label="Bloquear dispositivo">‹</button></div>
+          {openApps.map((id) => {
+            const app = apps.find((item) => item.id === id)!;
+            const isActive = activeApp === id;
+            const isMinimizing = minimizingApp === id;
+            const isVisible = isActive || isMinimizing || closingVisibleApp === id;
+            return (
+              <section
+                className={`app-window${isActive ? " is-active" : ""}${isMinimizing ? " is-minimizing" : ""}${closingVisibleApp === id ? " is-closing" : ""}`}
+                aria-label={app.name}
+                aria-hidden={!isActive}
+                hidden={!isVisible}
+                key={id}
+                onAnimationEnd={(event) => handleAppAnimationEnd(id, event.animationName)}
+              >
+                <header className="app-header">
+                  <button className="back-button" onClick={minimizeActiveApp} aria-label="Volver al inicio">‹</button>
+                  <div><strong>{app.name}</strong><small>{app.description}</small></div>
+                  <button className="icon-button" onClick={() => closeApp(id)} aria-label={`Cerrar ${app.name}`}>✕</button>
+                </header>
+                <div className="app-content">{renderAppContent(id)}</div>
+              </section>
+            );
+          })}
+          {recentsOpen && !locked && <section className="recents-panel" aria-label="Aplicaciones recientes">
+            <header className="recents-header"><div><strong>Aplicaciones recientes</strong><small>{openApps.length} {openApps.length === 1 ? "aplicación abierta" : "aplicaciones abiertas"}</small></div>{openApps.length > 0 && <button className="close-all-button" onClick={closeAllApps}>Cerrar todo</button>}</header>
+            {openApps.length === 0 ? <div className="recents-empty"><span>▢</span><strong>No hay aplicaciones abiertas</strong><button className="primary-action" onClick={() => { setRecentsOpen(false); setDrawerOpen(true); }}>Explorar aplicaciones</button></div> :
+              <div className="recents-list">{openApps.map((id) => {
+                const app = apps.find((item) => item.id === id)!;
+                return <article className={`recent-card${closingApps.includes(id) ? " is-closing" : ""}`} key={id} onAnimationEnd={(event) => { if (event.animationName === "recent-card-close") removeClosedApp(id); }}>
+                  <button className="recent-open" onClick={() => open(id)} aria-label={`Volver a ${app.name}`}>
+                    <span className="recent-preview" style={{ background: `linear-gradient(145deg, ${app.color}55, #172334)` }}><span style={{ background: app.color }}>{app.icon}</span><small>{app.name}</small></span>
+                    <span className="recent-app-name">{app.name}</span>
+                  </button>
+                  <button className="recent-close" onClick={() => closeApp(id)} aria-label={`Cerrar ${app.name}`}>✕</button>
+                </article>;
+              })}</div>}
+          </section>}
+          <div className="system-nav"><button onClick={() => { minimizeActiveApp(); setRecentsOpen(false); setDrawerOpen(false); setShadeOpen(false); }} aria-label="Inicio">●</button><button onClick={showRecents} aria-label="Aplicaciones recientes" aria-expanded={recentsOpen}>▢</button><button onClick={() => setLocked(!locked)} aria-label="Bloquear dispositivo">‹</button></div>
         </div>
       </div>
       <div className="outside-caption"><span className="online-dot" /> ANDROIDOS WEB <span>PREVIEW 0.1</span></div>

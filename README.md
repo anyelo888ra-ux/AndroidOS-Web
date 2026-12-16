@@ -30,6 +30,7 @@ El objetivo es ofrecer una interfaz convincente sin necesitar un dispositivo pot
 - Panel de ajustes rápidos y notificaciones.
 - Ajustes de tema y brillo.
 - Pantalla de bloqueo y navegación del sistema.
+- Multitarea con aplicaciones recientes: cambiar entre apps abiertas, cerrar una o todas y conservar su estado mientras permanezcan abiertas.
 - Aplicaciones de demostración: Internet, Mensajes, Teléfono, Fotos, Archivos, Tienda, Calendario, Reloj y Calculadora.
 - Diseño adaptable a pantallas pequeñas.
 - Respeto por la preferencia de movimiento reducido.
@@ -80,7 +81,7 @@ El proyecto puede recibir contribuciones de ChatGPT, Gemini, GitHub Copilot y co
 
 AndroidOS Web is a lightweight browser-based Android-style interface simulation built with React and TypeScript. It does not run or emulate the actual Android operating system.
 
-The project includes a home screen, app drawer, quick settings, notifications, lock screen, and interactive demo apps. GitHub Actions builds the Vite app and deploys the static `dist/` output to GitHub Pages.
+The project includes a home screen, app drawer, quick settings, notifications, lock screen, recent-app multitasking, and interactive demo apps. Open apps can be switched between or closed individually and retain their state while open. GitHub Actions builds the Vite app and deploys the static `dist/` output to GitHub Pages.
 
 ### Local development
 
