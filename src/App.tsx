@@ -1,0 +1,125 @@
+import { useEffect, useMemo, useState } from "react";
+
+type AppId = "settings" | "messages" | "phone" | "browser" | "photos" | "files" | "store" | "calendar" | "clock" | "calculator";
+type AppInfo = { id: AppId; name: string; icon: string; color: string; description: string };
+
+const apps: AppInfo[] = [
+  { id: "browser", name: "Internet", icon: "🌐", color: "#4388e8", description: "Explora la web" },
+  { id: "messages", name: "Mensajes", icon: "💬", color: "#36a878", description: "Conversaciones de ejemplo" },
+  { id: "phone", name: "Teléfono", icon: "📞", color: "#35a875", description: "Marcador simulado" },
+  { id: "photos", name: "Fotos", icon: "🌄", color: "#bd72d8", description: "Tu galería de muestra" },
+  { id: "settings", name: "Ajustes", icon: "⚙️", color: "#64748b", description: "Personaliza el dispositivo" },
+  { id: "files", name: "Archivos", icon: "📁", color: "#e5a33b", description: "Explorador local de ejemplo" },
+  { id: "store", name: "Tienda", icon: "🛍️", color: "#4388e8", description: "Catálogo de demostración" },
+  { id: "calendar", name: "Calendario", icon: "🗓️", color: "#e16c62", description: "Organiza tus días" },
+  { id: "clock", name: "Reloj", icon: "🕒", color: "#64748b", description: "Hora y temporizador" },
+  { id: "calculator", name: "Calculadora", icon: "🧮", color: "#64748b", description: "Operaciones básicas" },
+];
+
+function App() {
+  const [now, setNow] = useState(new Date());
+  const [activeApp, setActiveApp] = useState<AppId | null>(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [shadeOpen, setShadeOpen] = useState(false);
+  const [locked, setLocked] = useState(false);
+  const [wifi, setWifi] = useState(true);
+  const [bluetooth, setBluetooth] = useState(false);
+  const [darkMode, setDarkMode] = useState(true);
+  const [brightness, setBrightness] = useState(82);
+  const [query, setQuery] = useState("");
+  const [calc, setCalc] = useState("");
+  const [notice, setNotice] = useState("AndroidOS Web está listo para explorar.");
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const time = now.toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit" });
+  const date = now.toLocaleDateString("es", { weekday: "long", day: "numeric", month: "long" });
+  const visibleApps = useMemo(() => apps.filter((app) => app.name.toLowerCase().includes(query.toLowerCase())), [query]);
+  const open = (id: AppId) => { setActiveApp(id); setDrawerOpen(false); setShadeOpen(false); };
+
+  const renderApp = () => {
+    if (!activeApp) return null;
+    const app = apps.find((item) => item.id === activeApp)!;
+    return (
+      <section className="app-window" aria-label={app.name}>
+        <header className="app-header">
+          <button className="back-button" onClick={() => setActiveApp(null)} aria-label="Volver">‹</button>
+          <div><strong>{app.name}</strong><small>{app.description}</small></div>
+          <button className="icon-button" onClick={() => setActiveApp(null)} aria-label="Cerrar aplicación">✕</button>
+        </header>
+        <div className="app-content">{renderAppContent(activeApp)}</div>
+      </section>
+    );
+  };
+
+  const renderAppContent = (id: AppId) => {
+    switch (id) {
+      case "settings":
+        return <div className="settings-list">
+          <div className="settings-hero"><span>⚙️</span><div><b>Configuración</b><small>AndroidOS Web · Versión 0.1</small></div></div>
+          {[
+            ["🌐", "Red e Internet", wifi ? "Wi-Fi conectado" : "Wi-Fi desactivado"],
+            ["🔵", "Dispositivos conectados", bluetooth ? "Bluetooth activado" : "Bluetooth desactivado"],
+            ["🖥️", "Pantalla", "Tema, brillo y tamaño de texto"],
+            ["🔔", "Notificaciones", "Historial y preferencias"],
+            ["🔋", "Batería", "Estado de demostración"],
+            ["🔒", "Privacidad", "Controles de privacidad"],
+            ["ℹ️", "Acerca del dispositivo", "AndroidOS Web · Simulación"]
+          ].map(([icon, title, subtitle]) => <button className="setting-row" key={title} onClick={() => setNotice(title + " — panel de demostración") }><span>{icon}</span><div><b>{title}</b><small>{subtitle}</small></div><i>›</i></button>)}
+          <div className="setting-row"><span>☀️</span><div><b>Brillo</b><small>{brightness}%</small><input aria-label="Brillo" type="range" min="20" max="100" value={brightness} onChange={(e) => setBrightness(Number(e.target.value))} /></div></div>
+          <button className="setting-row" onClick={() => setDarkMode(!darkMode)}><span>🌙</span><div><b>Tema oscuro</b><small>{darkMode ? "Activado" : "Desactivado"}</small></div><i>{darkMode ? "●" : "○"}</i></button>
+        </div>;
+      case "messages":
+        return <div className="conversation-list">
+          {["Alex · ¿Qué tal va el proyecto?", "Mamá · Acuérdate de revisar el calendario", "Grupo de amigos · ¡Nos vemos luego!"].map((line, i) => <button className="conversation" key={line} onClick={() => setNotice("Conversación de demostración seleccionada")}><span className="avatar">{["A", "M", "G"][i]}</span><div><b>{line.split(" · ")[0]}</b><small>{line.split(" · ")[1]}</small></div><time>{["12:42", "Ayer", "Lun"][i]}</time></button>)}
+          <button className="primary-action" onClick={() => setNotice("Nuevo mensaje: función de demostración")}>＋ Nuevo mensaje</button>
+        </div>;
+      case "phone":
+        return <div className="dialer"><div className="dial-display">••• ••• ••••</div><div className="dial-grid">{["1","2","3","4","5","6","7","8","9","*","0","#"].map((n) => <button key={n} onClick={() => setNotice("Marcador: " + n)}>{n}</button>)}</div><button className="call-button" onClick={() => setNotice("Las llamadas reales no están disponibles en esta simulación.")}>📞</button><small className="muted">Marcador visual · No realiza llamadas</small></div>;
+      case "browser":
+        return <div className="browser-demo"><div className="address-bar">🔒 <input aria-label="Dirección web" defaultValue="https://www.example.com" /></div><div className="browser-center"><div className="browser-globe">🌐</div><h2>Explora con Internet</h2><p>Esta es una vista de navegador de demostración.</p><button className="primary-action" onClick={() => setNotice("La navegación externa se añadirá en una versión posterior.")}>Abrir página de ejemplo</button></div></div>;
+      case "photos":
+        return <div className="photo-grid">{["🌅","🌊","🌲","🏔️","🌆","🌸","🌌","🌻","🏝️"].map((emoji, i) => <div className={"photo-tile tile-" + i} key={i}>{emoji}</div>)}</div>;
+      case "files":
+        return <div className="file-list">{[["📁","Descargas"],["🖼️","Imágenes"],["🎵","Audio"],["📄","Documentos"],["📦","Archivos recientes"]].map(([icon, name]) => <button className="setting-row" key={name} onClick={() => setNotice(name + " está vacío en esta demo")}><span>{icon}</span><div><b>{name}</b><small>Carpeta local de ejemplo</small></div><i>›</i></button>)}</div>;
+      case "store":
+        return <div className="store-content"><h2>Descubre aplicaciones</h2><p className="muted">Catálogo ficticio para la demostración.</p>{[["🎨","Studio creativo","Personaliza tu espacio"],["🌤️","Clima","Consulta el tiempo"],["🎧","Música","Tu sonido favorito"]].map(([icon, name, desc]) => <div className="store-row" key={name}><span>{icon}</span><div><b>{name}</b><small>{desc}</small></div><button onClick={() => setNotice(name + " — próximamente")}>Ver</button></div>)}</div>;
+      case "calendar":
+        return <div className="calendar-demo"><h2>{now.toLocaleDateString("es", { month: "long", year: "numeric" })}</h2><div className="calendar-grid">{["L","M","X","J","V","S","D"].map((d) => <b key={d}>{d}</b>)}{Array.from({length: 35}, (_, i) => <span className={i + 1 === now.getDate() ? "today" : ""} key={i}>{i < 31 ? i + 1 : ""}</span>)}</div></div>;
+      case "clock":
+        return <div className="clock-demo"><div className="big-clock">{time}</div><p>{date}</p><div className="clock-card">⏱️ <b>Temporizador</b><span>Próximamente</span></div></div>;
+      case "calculator":
+        return <div className="calculator"><div className="calc-screen">{calc || "0"}</div><div className="calc-grid">{["7","8","9","÷","4","5","6","×","1","2","3","−","C","0",".","+","="].map((key) => <button className={["÷","×","−","+","="].includes(key) ? "calc-accent" : ""} key={key} onClick={() => { if (key === "C") setCalc(""); else if (key === "=") { try { const safe = calc.replaceAll("×","*").replaceAll("÷","/").replaceAll("−","-"); if (/^[0-9+*/.() -]+$/.test(safe)) setCalc(String(Function('"use strict";return (' + safe + ')')())); } catch { setCalc("Error"); } } else setCalc((v) => v + key); }}>{key}</button>)}</div></div>;
+    }
+  };
+
+  return (
+    <main className={darkMode ? "device-shell dark" : "device-shell light"}>
+      <div className="device-frame" style={{ filter: `brightness(${0.65 + brightness / 285})` }}>
+        <div className="wallpaper">
+          <div className="status-bar"><span onClick={() => setShadeOpen(!shadeOpen)}>{time}</span><span onClick={() => setShadeOpen(!shadeOpen)}>◈ ᯤ ▰</span></div>
+          {locked ? <div className="lock-screen"><div className="lock-time">{time}</div><div className="lock-date">{date}</div><div className="lock-hint">Desliza o pulsa para desbloquear</div><button className="unlock-button" onClick={() => setLocked(false)}>⌃</button></div> : <>
+            <div className="home-content">
+              <div className="weather-widget"><div><span className="weather-icon">☀️</span><b>24°</b><small>Clima despejado</small></div><span className="weather-place">Tu ubicación</span></div>
+              <div className="home-clock"><strong>{time}</strong><span>{date}</span></div>
+              <div className="home-icons">{apps.slice(0, 4).map((app) => <button className="home-app" key={app.id} onClick={() => open(app.id)}><span style={{ background: app.color }}>{app.icon}</span><small>{app.name}</small></button>)}</div>
+              <button className="search-widget" onClick={() => open("browser")}><span>G</span> Buscar en Internet <span className="search-mic">🎙️</span></button>
+              <div className="dock">{apps.slice(4, 8).map((app) => <button key={app.id} aria-label={app.name} onClick={() => open(app.id)} style={{ background: app.color }}>{app.icon}</button>)}</div>
+            </div>
+            <button className="drawer-handle" onClick={() => setDrawerOpen(!drawerOpen)} aria-label="Abrir aplicaciones"><span /></button>
+          </>}
+          {drawerOpen && !locked && <div className="drawer-panel"><div className="drawer-title">Todas las aplicaciones</div><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar aplicaciones" autoFocus /><div className="drawer-grid">{visibleApps.map((app) => <button className="home-app" key={app.id} onClick={() => open(app.id)}><span style={{ background: app.color }}>{app.icon}</span><small>{app.name}</small></button>)}</div></div>}
+          {shadeOpen && <div className="shade-panel"><div className="shade-top"><span>{time}</span><button onClick={() => setShadeOpen(false)}>⌄</button></div><div className="quick-grid"><button className={wifi ? "quick-on" : ""} onClick={() => setWifi(!wifi)}>ᯤ<small>Internet</small></button><button className={bluetooth ? "quick-on" : ""} onClick={() => setBluetooth(!bluetooth)}>ᛒ<small>Bluetooth</small></button><button onClick={() => setDarkMode(!darkMode)}>◐<small>Tema</small></button><button onClick={() => setNotice("Modo avión: demostración")}>✈<small>Avión</small></button></div><div className="brightness-control">☀ <input aria-label="Brillo de pantalla" type="range" min="20" max="100" value={brightness} onChange={(e) => setBrightness(Number(e.target.value))} /></div><h3>Notificaciones</h3><div className="notification"><b>AndroidOS Web</b><p>{notice}</p><small>Ahora</small></div><button className="shade-settings" onClick={() => open("settings")}>⚙ Abrir ajustes</button></div>}
+          {renderApp()}
+          <div className="system-nav"><button onClick={() => { setActiveApp(null); setDrawerOpen(false); setShadeOpen(false); }}>●</button><button onClick={() => setActiveApp(null)}>▢</button><button onClick={() => setLocked(!locked)} aria-label="Bloquear dispositivo">‹</button></div>
+        </div>
+      </div>
+      <div className="outside-caption"><span className="online-dot" /> ANDROIDOS WEB <span>PREVIEW 0.1</span></div>
+    </main>
+  );
+}
+
+export default App;
